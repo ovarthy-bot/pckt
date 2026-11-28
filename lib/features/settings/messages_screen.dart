@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,7 +27,11 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
   Widget build(BuildContext context) {
     final db = ref.watch(databaseProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.source == SourceKind.email ? 'Email log' : 'SMS log')),
+      appBar: AppBar(
+        title: Text(
+          widget.source == SourceKind.email ? 'Email log' : 'SMS log',
+        ),
+      ),
       body: Column(
         children: [
           SizedBox(
@@ -90,17 +94,26 @@ class _MessageCard extends StatelessWidget {
   Widget build(BuildContext context) => AppCard(
     padding: const EdgeInsets.all(14),
     onTap: () {
-      Clipboard.setData(ClipboardData(text: '${message.sender}\n${message.body}'));
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Copied')));
+      Clipboard.setData(
+        ClipboardData(text: '${message.sender}\n${message.body}'),
+      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Copied')));
     },
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Expanded(child: Text(message.sender, style: context.text.labelLarge)),
+            Expanded(
+              child: Text(message.sender, style: context.text.labelLarge),
+            ),
             if (message.ignoreReason != null)
-              InfoPill(icon: PhosphorIconsBold.info, label: message.ignoreReason!, color: Palette.amber),
+              InfoPill(
+                icon: PhosphorIconsBold.info,
+                label: message.ignoreReason!,
+                color: Palette.amber,
+              ),
           ],
         ),
         const SizedBox(height: 8),
@@ -108,13 +121,17 @@ class _MessageCard extends StatelessWidget {
           message.body,
           // Emails can be long; tap copies the full text.
           maxLines: message.source == SourceKind.email ? 14 : null,
-          overflow: message.source == SourceKind.email ? TextOverflow.ellipsis : null,
+          overflow: message.source == SourceKind.email
+              ? TextOverflow.ellipsis
+              : null,
           style: context.text.bodySmall?.copyWith(height: 1.45),
         ),
         const SizedBox(height: 6),
         Text(
           dateTimeLabel(message.receivedAt),
-          style: context.text.labelSmall?.copyWith(color: context.colors.onSurfaceVariant),
+          style: context.text.labelSmall?.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
       ],
     ),

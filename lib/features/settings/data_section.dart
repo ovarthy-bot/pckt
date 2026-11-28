@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -14,7 +14,9 @@ import '../../core/theme/palette.dart';
 import '../../data/backup/data_export.dart';
 import '../../providers.dart';
 
-final dataExportProvider = Provider((ref) => DataExport(ref.watch(databaseProvider)));
+final dataExportProvider = Provider(
+  (ref) => DataExport(ref.watch(databaseProvider)),
+);
 
 /// Settings → Data: CSV export, JSON backup and restore.
 class DataExportTiles extends ConsumerWidget {
@@ -30,17 +32,29 @@ class DataExportTiles extends ConsumerWidget {
         onTap: () => _run(context, () async {
           final csv = await ref.read(dataExportProvider).transactionsCsv();
           if (!context.mounted) return;
-          await _deliver(context, 'pckt-transactions-${_stamp()}.csv', utf8.encode(csv), 'text/csv');
+          await _deliver(
+            context,
+            'pckt-transactions-${_stamp()}.csv',
+            utf8.encode(csv),
+            'text/csv',
+          );
         }),
       ),
       ListTile(
         leading: const Icon(PhosphorIconsRegular.archive),
         title: const Text('Back up everything'),
-        subtitle: const Text('Accounts, categories, transactions, messages and rules as JSON'),
+        subtitle: const Text(
+          'Accounts, categories, transactions, messages and rules as JSON',
+        ),
         onTap: () => _run(context, () async {
           final json = await ref.read(dataExportProvider).backupJson();
           if (!context.mounted) return;
-          await _deliver(context, 'pckt-backup-${_stamp()}.json', utf8.encode(json), 'application/json');
+          await _deliver(
+            context,
+            'pckt-backup-${_stamp()}.json',
+            utf8.encode(json),
+            'application/json',
+          );
         }),
       ),
       ListTile(
@@ -67,7 +81,12 @@ Future<void> _run(BuildContext context, Future<void> Function() job) async {
 }
 
 /// Lets the user pick between the share sheet and saving to a folder.
-Future<void> _deliver(BuildContext context, String name, List<int> bytes, String mime) async {
+Future<void> _deliver(
+  BuildContext context,
+  String name,
+  List<int> bytes,
+  String mime,
+) async {
   final choice = await showModalBottomSheet<String>(
     context: context,
     builder: (c) => SafeArea(
@@ -94,8 +113,14 @@ Future<void> _deliver(BuildContext context, String name, List<int> bytes, String
   if (choice == null || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
   if (choice == 'save') {
-    final uri = await FilePicker.saveFile(fileName: name, bytes: Uint8List.fromList(bytes), mimeType: mime);
-    if (uri != null) messenger.showSnackBar(SnackBar(content: Text('Saved $name')));
+    final uri = await FilePicker.saveFile(
+      fileName: name,
+      bytes: Uint8List.fromList(bytes),
+      mimeType: mime,
+    );
+    if (uri != null) {
+      messenger.showSnackBar(SnackBar(content: Text('Saved $name')));
+    }
     return;
   }
   final dir = await getTemporaryDirectory();
@@ -116,7 +141,9 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
   final export = ref.read(dataExportProvider);
   final summary = export.inspect(json);
   if (!context.mounted) return;
-  final when = summary.exportedAt == null ? '' : ' from ${DateFormat('d MMM y, h:mm a').format(summary.exportedAt!)}';
+  final when = summary.exportedAt == null
+      ? ''
+      : ' from ${DateFormat('d MMM y, h:mm a').format(summary.exportedAt!)}';
   final ok = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
@@ -127,7 +154,10 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
         'Everything currently in Pckt on this phone will be replaced. This cannot be undone.',
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(c, false),
+          child: const Text('Cancel'),
+        ),
         TextButton(
           onPressed: () => Navigator.pop(c, true),
           style: TextButton.styleFrom(foregroundColor: Palette.coral),
@@ -139,5 +169,7 @@ Future<void> _restore(BuildContext context, WidgetRef ref) async {
   if (ok != true || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
   final restored = await export.restore(json);
-  messenger.showSnackBar(SnackBar(content: Text('Restored ${restored.transactions} transactions')));
+  messenger.showSnackBar(
+    SnackBar(content: Text('Restored ${restored.transactions} transactions')),
+  );
 }

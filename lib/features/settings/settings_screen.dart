@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -53,7 +53,10 @@ class SettingsScreen extends ConsumerWidget {
                     leading: const Icon(PhosphorIconsRegular.target),
                     title: const Text('Budgets'),
                     subtitle: const Text('Monthly and per-category limits'),
-                    trailing: const Icon(PhosphorIconsBold.caretRight, size: 16),
+                    trailing: const Icon(
+                      PhosphorIconsBold.caretRight,
+                      size: 16,
+                    ),
                     onTap: () => context.push('/budgets'),
                   ),
                   SwitchListTile(
@@ -61,7 +64,8 @@ class SettingsScreen extends ConsumerWidget {
                     title: const Text('Budget alerts'),
                     subtitle: const Text('Notify at 80% and 100%'),
                     value: ref.watch(budgetAlertsProvider),
-                    onChanged: (v) => ref.read(budgetAlertsProvider.notifier).setEnabled(v),
+                    onChanged: (v) =>
+                        ref.read(budgetAlertsProvider.notifier).setEnabled(v),
                   ),
                   ListTile(
                     leading: const Icon(PhosphorIconsRegular.bank),
@@ -71,14 +75,20 @@ class SettingsScreen extends ConsumerWidget {
                           ? 'Rename, archive or add cash'
                           : '${accounts.length} account${accounts.length == 1 ? '' : 's'}',
                     ),
-                    trailing: const Icon(PhosphorIconsBold.caretRight, size: 16),
+                    trailing: const Icon(
+                      PhosphorIconsBold.caretRight,
+                      size: 16,
+                    ),
                     onTap: () => context.push('/settings/accounts'),
                   ),
                   ListTile(
                     leading: const Icon(PhosphorIconsRegular.tag),
                     title: const Text('Categories'),
                     subtitle: const Text('Add, rename, reorder or delete'),
-                    trailing: const Icon(PhosphorIconsBold.caretRight, size: 16),
+                    trailing: const Icon(
+                      PhosphorIconsBold.caretRight,
+                      size: 16,
+                    ),
                     onTap: () => context.push('/settings/categories'),
                   ),
                 ],
@@ -93,11 +103,20 @@ class SettingsScreen extends ConsumerWidget {
                   label: Text('System'),
                   icon: Icon(PhosphorIconsRegular.deviceMobile),
                 ),
-                ButtonSegment(value: ThemeMode.dark, label: Text('Dark'), icon: Icon(PhosphorIconsRegular.moon)),
-                ButtonSegment(value: ThemeMode.light, label: Text('Light'), icon: Icon(PhosphorIconsRegular.sun)),
+                ButtonSegment(
+                  value: ThemeMode.dark,
+                  label: Text('Dark'),
+                  icon: Icon(PhosphorIconsRegular.moon),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.light,
+                  label: Text('Light'),
+                  icon: Icon(PhosphorIconsRegular.sun),
+                ),
               ],
               selected: {themeMode},
-              onSelectionChanged: (s) => ref.read(themeModeProvider.notifier).set(s.first),
+              onSelectionChanged: (s) =>
+                  ref.read(themeModeProvider.notifier).set(s.first),
             ),
             const SizedBox(height: 20),
             const SectionHeader('Security'),
@@ -111,13 +130,20 @@ class SettingsScreen extends ConsumerWidget {
                   ListTile(
                     leading: const Icon(PhosphorIconsRegular.shieldCheck),
                     title: const Text('Stored only on this phone'),
-                    subtitle: const Text('Messages are parsed on-device. Nothing is uploaded.'),
+                    subtitle: const Text(
+                      'Messages are parsed on-device. Nothing is uploaded.',
+                    ),
                   ),
                   const DataExportTiles(),
                   ListTile(
-                    leading: const Icon(PhosphorIconsRegular.trash, color: Palette.coral),
+                    leading: const Icon(
+                      PhosphorIconsRegular.trash,
+                      color: Palette.coral,
+                    ),
                     title: const Text('Reset imported data'),
-                    subtitle: const Text('Clears transactions & messages; keeps categories and rules'),
+                    subtitle: const Text(
+                      'Clears transactions & messages; keeps categories and rules',
+                    ),
                     onTap: () async {
                       final ok = await showDialog<bool>(
                         context: context,
@@ -128,15 +154,25 @@ class SettingsScreen extends ConsumerWidget {
                             'You can re-import SMS afterwards.',
                           ),
                           actions: [
-                            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-                            TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Reset')),
+                            TextButton(
+                              onPressed: () => Navigator.pop(c, false),
+                              child: const Text('Cancel'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(c, true),
+                              child: const Text('Reset'),
+                            ),
                           ],
                         ),
                       );
                       if (ok == true) {
                         await ref.read(databaseProvider).resetImported();
-                        await ref.read(prefsProvider).remove(PrefKeys.smsLastSync);
-                        await ref.read(prefsProvider).remove(EmailPrefKeys.lastSync);
+                        await ref
+                            .read(prefsProvider)
+                            .remove(PrefKeys.smsLastSync);
+                        await ref
+                            .read(prefsProvider)
+                            .remove(EmailPrefKeys.lastSync);
                       }
                     },
                   ),
@@ -172,7 +208,10 @@ class _SmsCard extends ConsumerWidget {
                   color: Palette.mint.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(PhosphorIconsFill.chatText, color: Palette.mint),
+                child: const Icon(
+                  PhosphorIconsFill.chatText,
+                  color: Palette.mint,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -190,17 +229,23 @@ class _SmsCard extends ConsumerWidget {
                           : sync.lastSync == null
                           ? 'Connected'
                           : 'Synced ${relativeTime(sync.lastSync!)}',
-                      style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                      style: context.text.bodySmall?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
-              if (sync.enabled) Switch(value: true, onChanged: (_) => ctrl.disconnect()),
+              if (sync.enabled)
+                Switch(value: true, onChanged: (_) => ctrl.disconnect()),
             ],
           ),
           if (sync.error != null) ...[
             const SizedBox(height: 10),
-            Text(sync.error!, style: context.text.bodySmall?.copyWith(color: Palette.coral)),
+            Text(
+              sync.error!,
+              style: context.text.bodySmall?.copyWith(color: Palette.coral),
+            ),
           ],
           if (stats.isNotEmpty) ...[
             const SizedBox(height: 14),
@@ -213,8 +258,14 @@ class _SmsCard extends ConsumerWidget {
                   label: '${stats[ParseStatus.parsed] ?? 0} parsed',
                   color: Palette.mint,
                 ),
-                InfoPill(icon: PhosphorIconsBold.gitMerge, label: '${stats[ParseStatus.merged] ?? 0} merged'),
-                InfoPill(icon: PhosphorIconsBold.eyeSlash, label: '${stats[ParseStatus.ignored] ?? 0} ignored'),
+                InfoPill(
+                  icon: PhosphorIconsBold.gitMerge,
+                  label: '${stats[ParseStatus.merged] ?? 0} merged',
+                ),
+                InfoPill(
+                  icon: PhosphorIconsBold.eyeSlash,
+                  label: '${stats[ParseStatus.ignored] ?? 0} ignored',
+                ),
                 if ((stats[ParseStatus.pendingLlm] ?? 0) > 0)
                   InfoPill(
                     icon: PhosphorIconsBold.question,
@@ -232,7 +283,9 @@ class _SmsCard extends ConsumerWidget {
                 if (!sync.enabled)
                   Expanded(
                     child: FilledButton(
-                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(46),
+                      ),
                       onPressed: () => _pickRangeAndConnect(context, ref),
                       child: const Text('Connect'),
                     ),
@@ -241,7 +294,10 @@ class _SmsCard extends ConsumerWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: sync.running ? null : ctrl.sync,
-                      icon: const Icon(PhosphorIconsBold.arrowsClockwise, size: 18),
+                      icon: const Icon(
+                        PhosphorIconsBold.arrowsClockwise,
+                        size: 18,
+                      ),
                       label: const Text('Sync now'),
                     ),
                   ),
@@ -249,7 +305,10 @@ class _SmsCard extends ConsumerWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () => context.push('/messages'),
-                      icon: const Icon(PhosphorIconsBold.listMagnifyingGlass, size: 18),
+                      icon: const Icon(
+                        PhosphorIconsBold.listMagnifyingGlass,
+                        size: 18,
+                      ),
                       label: const Text('Inspect'),
                     ),
                   ),
@@ -282,5 +341,7 @@ Future<void> _pickRangeAndConnect(BuildContext context, WidgetRef ref) async {
       ),
     ),
   );
-  if (months != null) await ref.read(smsSyncProvider.notifier).connect(months: months);
+  if (months != null) {
+    await ref.read(smsSyncProvider.notifier).connect(months: months);
+  }
 }

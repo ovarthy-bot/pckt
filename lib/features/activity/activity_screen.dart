@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/icons.dart';
@@ -21,14 +21,18 @@ class ActivityScreen extends ConsumerStatefulWidget {
 }
 
 class _ActivityScreenState extends ConsumerState<ActivityScreen> {
-  late ActivityFilter _filter = ActivityFilter.values.asNameMap()[widget.initialFilter] ?? ActivityFilter.all;
+  late ActivityFilter _filter =
+      ActivityFilter.values.asNameMap()[widget.initialFilter] ??
+      ActivityFilter.all;
   String _query = '';
 
   @override
   void didUpdateWidget(ActivityScreen old) {
     super.didUpdateWidget(old);
-    if (widget.initialFilter != old.initialFilter && widget.initialFilter != null) {
-      _filter = ActivityFilter.values.asNameMap()[widget.initialFilter] ?? _filter;
+    if (widget.initialFilter != old.initialFilter &&
+        widget.initialFilter != null) {
+      _filter =
+          ActivityFilter.values.asNameMap()[widget.initialFilter] ?? _filter;
     }
   }
 
@@ -36,8 +40,10 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final t = v.txn;
     final ok = switch (_filter) {
       ActivityFilter.all => true,
-      ActivityFilter.spent => t.direction == TxnDirection.debit && !t.isTransfer,
-      ActivityFilter.received => t.direction == TxnDirection.credit && !t.isTransfer,
+      ActivityFilter.spent =>
+        t.direction == TxnDirection.debit && !t.isTransfer,
+      ActivityFilter.received =>
+        t.direction == TxnDirection.credit && !t.isTransfer,
       ActivityFilter.review => t.status == TxnStatus.needsReview,
       ActivityFilter.transfers => t.isTransfer,
       ActivityFilter.foreign => t.isForeign,
@@ -58,7 +64,9 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
   @override
   Widget build(BuildContext context) {
     final txns = ref.watch(allTxnsProvider);
-    final anyForeign = _filter == ActivityFilter.foreign || (txns.value?.any((v) => v.txn.isForeign) ?? false);
+    final anyForeign =
+        _filter == ActivityFilter.foreign ||
+        (txns.value?.any((v) => v.txn.isForeign) ?? false);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -66,7 +74,9 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-              child: Row(children: [Text('Activity', style: context.text.headlineSmall)]),
+              child: Row(
+                children: [Text('Activity', style: context.text.headlineSmall)],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -82,7 +92,10 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
               height: 56,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 children: [
                   for (final f in ActivityFilter.values)
                     if (f != ActivityFilter.foreign || anyForeign)
@@ -117,7 +130,9 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                           icon: _filter == ActivityFilter.review
                               ? PhosphorIconsFill.checkCircle
                               : PhosphorIconsFill.receipt,
-                          title: _filter == ActivityFilter.review ? 'All clear' : 'No transactions',
+                          title: _filter == ActivityFilter.review
+                              ? 'All clear'
+                              : 'No transactions',
                           message: _filter == ActivityFilter.review
                               ? 'Nothing needs your attention right now.'
                               : 'Try a different filter or search.',
@@ -146,7 +161,11 @@ class _GroupedList extends StatelessWidget {
     final items = <Object>[];
     DateTime? day;
     for (final v in list) {
-      final d = DateTime(v.txn.occurredAt.year, v.txn.occurredAt.month, v.txn.occurredAt.day);
+      final d = DateTime(
+        v.txn.occurredAt.year,
+        v.txn.occurredAt.month,
+        v.txn.occurredAt.day,
+      );
       if (d != day) {
         day = d;
         final spent = list
@@ -176,20 +195,27 @@ class _GroupedList extends StatelessWidget {
                 Expanded(
                   child: Text(
                     dayLabel(item.$1),
-                    style: context.text.labelLarge?.copyWith(color: context.colors.onSurfaceVariant),
+                    style: context.text.labelLarge?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 if (item.$2 > 0)
                   Text(
                     '−${money(item.$2)}',
-                    style: context.text.labelLarge?.copyWith(color: context.colors.onSurfaceVariant),
+                    style: context.text.labelLarge?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
               ],
             ),
           );
         }
         final v = item as TxnView;
-        return TransactionTile(view: v, onTap: () => showTransactionSheet(context, v.txn.id));
+        return TransactionTile(
+          view: v,
+          onTap: () => showTransactionSheet(context, v.txn.id),
+        );
       },
     );
   }

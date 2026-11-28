@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/security/app_lock.dart';
@@ -24,7 +24,10 @@ class _AppLockGateState extends ConsumerState<AppLockGate> {
   void initState() {
     super.initState();
     final ctrl = ref.read(appLockProvider.notifier);
-    _lifecycle = AppLifecycleListener(onHide: ctrl.backgrounded, onShow: ctrl.resumed);
+    _lifecycle = AppLifecycleListener(
+      onHide: ctrl.backgrounded,
+      onShow: ctrl.resumed,
+    );
     // Re-apply "Hide in recent apps" (MainActivity also does on create).
     if (ref.read(appLockProvider).hideInRecents) SecureWindow.set(true);
   }
@@ -40,7 +43,8 @@ class _AppLockGateState extends ConsumerState<AppLockGate> {
     final locked = ref.watch(appLockProvider.select((s) => s.locked));
     ref.listen(appLockProvider.select((s) => s.message), (_, m) {
       if (m != null && !ref.read(appLockProvider).locked) {
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(m)));
+        ScaffoldMessenger.maybeOf(context)
+            ?.showSnackBar(SnackBar(content: Text(m)));
       }
     });
     return Stack(
@@ -99,13 +103,20 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(32),
                     boxShadow: [
-                      BoxShadow(color: Palette.violet.withValues(alpha: 0.35), blurRadius: 48, spreadRadius: 2),
+                      BoxShadow(
+                        color: Palette.violet.withValues(alpha: 0.35),
+                        blurRadius: 48,
+                        spreadRadius: 2,
+                      ),
                     ],
                   ),
                   child: const BrandMark(size: 112),
                 ),
                 const SizedBox(height: 28),
-                Text('Pckt is locked', style: text.headlineSmall?.copyWith(color: Colors.white)),
+                Text(
+                  'Pckt is locked',
+                  style: text.headlineSmall?.copyWith(color: Colors.white),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   'Unlock with your fingerprint, face or screen lock.',
@@ -114,7 +125,10 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                 ),
                 if (s.message != null) ...[
                   const SizedBox(height: 14),
-                  Text(s.message!, style: text.bodySmall?.copyWith(color: Palette.coral)),
+                  Text(
+                    s.message!,
+                    style: text.bodySmall?.copyWith(color: Palette.coral),
+                  ),
                 ],
                 const Spacer(flex: 4),
                 FilledButton.icon(
@@ -122,14 +136,21 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                     backgroundColor: Palette.violet,
                     foregroundColor: Colors.white,
                     minimumSize: const Size.fromHeight(52),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
-                  onPressed: s.authenticating ? null : ref.read(appLockProvider.notifier).unlock,
+                  onPressed: s.authenticating
+                      ? null
+                      : ref.read(appLockProvider.notifier).unlock,
                   icon: s.authenticating
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : const Icon(PhosphorIconsBold.fingerprint),
                   label: const Text('Unlock'),
@@ -139,7 +160,11 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(PhosphorIconsBold.lockSimple, size: 14, color: Colors.white38),
+                      const Icon(
+                        PhosphorIconsBold.lockSimple,
+                        size: 14,
+                        color: Colors.white38,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         'Your data is encrypted on this phone',

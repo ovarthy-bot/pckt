@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../data/db/database.dart';
@@ -12,10 +12,18 @@ void showShareOutcome(BuildContext context, ShareOutcome o) {
       '${t.merchant == null ? '' : ' · ${t.merchant}'}';
   final txn = o.txn;
   final text = switch (o.kind) {
-    ShareOutcomeKind.added => txn == null ? 'Transaction added' : 'Added ${describe(txn)}',
-    ShareOutcomeKind.merged => txn == null ? 'Already tracked' : 'Already tracked — matched ${describe(txn)}',
-    ShareOutcomeKind.duplicate => txn == null ? 'Already shared this message' : 'Already added: ${describe(txn)}',
-    ShareOutcomeKind.ignored => 'Not a transaction${o.reason == null ? '' : ' (${o.reason!.toLowerCase()})'}',
+    ShareOutcomeKind.added =>
+      txn == null ? 'Transaction added' : 'Added ${describe(txn)}',
+    ShareOutcomeKind.merged =>
+      txn == null
+          ? 'Already tracked'
+          : 'Already tracked — matched ${describe(txn)}',
+    ShareOutcomeKind.duplicate =>
+      txn == null
+          ? 'Already shared this message'
+          : 'Already added: ${describe(txn)}',
+    ShareOutcomeKind.ignored =>
+      'Not a transaction${o.reason == null ? '' : ' (${o.reason!.toLowerCase()})'}',
     ShareOutcomeKind.unreadable => "Couldn't read a transaction from that text",
   };
   final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
@@ -25,7 +33,10 @@ void showShareOutcome(BuildContext context, ShareOutcome o) {
       duration: const Duration(seconds: 6),
       action: txn == null
           ? null
-          : SnackBarAction(label: 'View', onPressed: () => showTransactionSheet(context, txn.id)),
+          : SnackBarAction(
+              label: 'View',
+              onPressed: () => showTransactionSheet(context, txn.id),
+            ),
     ),
   );
 }

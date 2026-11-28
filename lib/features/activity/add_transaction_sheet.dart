@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/icons.dart';
@@ -12,12 +12,13 @@ import '../../ui/currency_picker.dart';
 import '../../ui/widgets.dart';
 import 'category_picker.dart';
 
-Future<void> showAddTransactionSheet(BuildContext context) => showModalBottomSheet(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  builder: (_) => const _AddSheet(),
-);
+Future<void> showAddTransactionSheet(BuildContext context) =>
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => const _AddSheet(),
+    );
 
 class _AddSheet extends ConsumerStatefulWidget {
   const _AddSheet();
@@ -57,7 +58,9 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
           convertedMinor: converted != null && converted > 0 ? converted : null,
           direction: _direction,
           at: _at,
-          merchant: _merchant.text.trim().isEmpty ? null : _merchant.text.trim(),
+          merchant: _merchant.text.trim().isEmpty
+              ? null
+              : _merchant.text.trim(),
           categoryId: _categoryId,
         );
     if (mounted) Navigator.pop(context);
@@ -65,7 +68,9 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final color = _direction == TxnDirection.credit ? Palette.income : context.colors.onSurface;
+    final color = _direction == TxnDirection.credit
+        ? Palette.income
+        : context.colors.onSurface;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -99,7 +104,10 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
               color: color,
               currency: _currency,
               onCurrencyTap: () async {
-                final c = await showCurrencyPicker(context, selected: _currency);
+                final c = await showCurrencyPicker(
+                  context,
+                  selected: _currency,
+                );
                 if (c == null || c == _currency) return;
                 setState(() {
                   _currency = c;
@@ -112,8 +120,12 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
               const SizedBox(height: 12),
               TextField(
                 controller: _converted,
-                keyboardType: TextInputType.numberWithOptions(decimal: currencyDigits(Currencies.home) > 0),
-                inputFormatters: [AmountInputFormatter(currency: Currencies.home)],
+                keyboardType: TextInputType.numberWithOptions(
+                  decimal: currencyDigits(Currencies.home) > 0,
+                ),
+                inputFormatters: [
+                  AmountInputFormatter(currency: Currencies.home),
+                ],
                 decoration: InputDecoration(
                   labelText: 'In ${Currencies.home} (optional)',
                   helperText: 'Without it, this stays out of your totals until you add it.',
@@ -126,7 +138,9 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
               controller: _merchant,
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
-                hintText: _direction == TxnDirection.debit ? 'Where did you spend?' : 'From whom?',
+                hintText: _direction == TxnDirection.debit
+                    ? 'Where did you spend?'
+                    : 'From whom?',
                 prefixIcon: const Icon(PhosphorIconsRegular.storefront),
               ),
             ),
@@ -142,7 +156,17 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
                   firstDate: DateTime(2015),
                   lastDate: DateTime.now(),
                 );
-                if (d != null) setState(() => _at = DateTime(d.year, d.month, d.day, _at.hour, _at.minute));
+                if (d != null) {
+                  setState(
+                    () => _at = DateTime(
+                      d.year,
+                      d.month,
+                      d.day,
+                      _at.hour,
+                      _at.minute,
+                    ),
+                  );
+                }
               },
             ),
             const SectionHeader('Category'),
@@ -155,7 +179,11 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
             ListenableBuilder(
               listenable: _amount,
               builder: (_, _) => FilledButton(
-                onPressed: (parseAmountInput(_amount.text, currency: _currency) ?? 0) > 0 ? _save : null,
+                onPressed:
+                    (parseAmountInput(_amount.text, currency: _currency) ?? 0) >
+                        0
+                    ? _save
+                    : null,
                 child: const Text('Save'),
               ),
             ),

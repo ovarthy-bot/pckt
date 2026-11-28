@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -34,7 +34,10 @@ class LlmStatusCard extends ConsumerWidget {
                   color: Palette.violet.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(PhosphorIconsFill.sparkle, color: Palette.violet),
+                child: const Icon(
+                  PhosphorIconsFill.sparkle,
+                  color: Palette.violet,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -48,13 +51,19 @@ class LlmStatusCard extends ConsumerWidget {
                           : 'Gemma on this phone, or OpenAI-compatible, Claude, Gemini',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                      style: context.text.bodySmall?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(PhosphorIconsBold.caretRight, size: 18, color: context.colors.onSurfaceVariant),
+              Icon(
+                PhosphorIconsBold.caretRight,
+                size: 18,
+                color: context.colors.onSurfaceVariant,
+              ),
             ],
           ),
           if (connected) ...[
@@ -76,7 +85,9 @@ class LlmStatusCard extends ConsumerWidget {
               ),
               const SizedBox(height: 6),
               LinearProgressIndicator(
-                value: jobs.progress == null ? null : jobs.progress!.$1 / jobs.progress!.$2,
+                value: jobs.progress == null
+                    ? null
+                    : jobs.progress!.$1 / jobs.progress!.$2,
                 borderRadius: BorderRadius.circular(4),
               ),
             ] else if (jobs.error != null || jobs.lastResult != null) ...[
@@ -84,11 +95,14 @@ class LlmStatusCard extends ConsumerWidget {
               Text(
                 jobs.error ?? jobs.lastResult!,
                 style: context.text.bodySmall?.copyWith(
-                  color: jobs.error != null ? Palette.coral : context.colors.onSurfaceVariant,
+                  color: jobs.error != null
+                      ? Palette.coral
+                      : context.colors.onSurfaceVariant,
                 ),
               ),
             ],
-            if (config.aiCategorise || (config.aiReadUnparsed && pending > 0)) ...[
+            if (config.aiCategorise ||
+                (config.aiReadUnparsed && pending > 0)) ...[
               const SizedBox(height: 14),
               Row(
                 children: [
@@ -105,7 +119,9 @@ class LlmStatusCard extends ConsumerWidget {
                   if (config.aiCategorise)
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: busy ? null : () => ctrl.categorise(all: true),
+                        onPressed: busy
+                            ? null
+                            : () => ctrl.categorise(all: true),
                         icon: const Icon(PhosphorIconsBold.tag, size: 18),
                         label: const Text('Categorise'),
                       ),

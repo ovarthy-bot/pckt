@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/icons.dart';
 
@@ -16,7 +16,12 @@ extension ThemeX on BuildContext {
 
 /// Rounded-square icon tile tinted with the category color.
 class CategoryBadge extends StatelessWidget {
-  const CategoryBadge({super.key, this.category, this.size = 44, this.isTransfer = false});
+  const CategoryBadge({
+    super.key,
+    this.category,
+    this.size = 44,
+    this.isTransfer = false,
+  });
 
   final Category? category;
   final double size;
@@ -24,8 +29,12 @@ class CategoryBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isTransfer ? Palette.neutral : Color(category?.color ?? Palette.neutral.toARGB32());
-    final icon = isTransfer ? PhosphorIconsFill.arrowsLeftRight : CategoryIcons.of(category?.icon);
+    final color = isTransfer
+        ? Palette.neutral
+        : Color(category?.color ?? Palette.neutral.toARGB32());
+    final icon = isTransfer
+        ? PhosphorIconsFill.arrowsLeftRight
+        : CategoryIcons.of(category?.icon);
     return Container(
       width: size,
       height: size,
@@ -40,7 +49,13 @@ class CategoryBadge extends StatelessWidget {
 }
 
 class AppCard extends StatelessWidget {
-  const AppCard({super.key, required this.child, this.padding = const EdgeInsets.all(20), this.onTap, this.color});
+  const AppCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(20),
+    this.onTap,
+    this.color,
+  });
 
   final Widget child;
   final EdgeInsets padding;
@@ -71,19 +86,32 @@ class SectionHeader extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: Text(title, style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          child: Text(
+            title,
+            style: context.text.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
-        if (action != null) TextButton(onPressed: onAction, child: Text(action!)),
+        if (action != null)
+          TextButton(onPressed: onAction, child: Text(action!)),
       ],
     ),
   );
 }
 
 String txnTitle(Transaction t) =>
-    t.merchant ?? t.counterparty ?? (t.direction == TxnDirection.credit ? 'Money received' : 'Payment');
+    t.merchant ??
+    t.counterparty ??
+    (t.direction == TxnDirection.credit ? 'Money received' : 'Payment');
 
 class TransactionTile extends StatelessWidget {
-  const TransactionTile({super.key, required this.view, this.onTap, this.showDate = false});
+  const TransactionTile({
+    super.key,
+    required this.view,
+    this.onTap,
+    this.showDate = false,
+  });
 
   final TxnView view;
   final VoidCallback? onTap;
@@ -96,7 +124,10 @@ class TransactionTile extends StatelessWidget {
     final subtitle = [
       if (t.isTransfer) 'Transfer' else view.category?.name ?? 'Uncategorised',
       showDate ? dayLabel(t.occurredAt) : timeLabel(t.occurredAt),
-      if (view.account != null) view.account!.last4 == null ? view.account!.name : '••${view.account!.last4}',
+      if (view.account != null)
+        view.account!.last4 == null
+            ? view.account!.name
+            : '••${view.account!.last4}',
     ].join('  ·  ');
 
     return InkWell(
@@ -124,7 +155,11 @@ class TransactionTile extends StatelessWidget {
                       ),
                       if (t.status == TxnStatus.needsReview) ...[
                         const SizedBox(width: 6),
-                        const Icon(PhosphorIconsFill.warningCircle, size: 15, color: Palette.amber),
+                        const Icon(
+                          PhosphorIconsFill.warningCircle,
+                          size: 15,
+                          color: Palette.amber,
+                        ),
                       ],
                     ],
                   ),
@@ -133,7 +168,9 @@ class TransactionTile extends StatelessWidget {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                    style: context.text.bodySmall?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -186,7 +223,13 @@ class ForeignAmountNote extends StatelessWidget {
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.title, required this.message, this.action});
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.action,
+  });
 
   final IconData icon;
   final String title;
@@ -205,7 +248,10 @@ class EmptyState extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
-              colors: [Palette.violet.withValues(alpha: 0.28), Palette.mint.withValues(alpha: 0.18)],
+              colors: [
+                Palette.violet.withValues(alpha: 0.28),
+                Palette.mint.withValues(alpha: 0.18),
+              ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -213,12 +259,18 @@ class EmptyState extends StatelessWidget {
           child: Icon(icon, size: 40, color: Palette.violet),
         ),
         const SizedBox(height: 20),
-        Text(title, style: context.text.titleLarge, textAlign: TextAlign.center),
+        Text(
+          title,
+          style: context.text.titleLarge,
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 8),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
+          style: context.text.bodyMedium?.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
         ),
         if (action != null) ...[const SizedBox(height: 20), action!],
       ],
@@ -228,7 +280,12 @@ class EmptyState extends StatelessWidget {
 
 /// Small pill used for metadata (mode, account, source).
 class InfoPill extends StatelessWidget {
-  const InfoPill({super.key, required this.icon, required this.label, this.color});
+  const InfoPill({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.color,
+  });
 
   final IconData icon;
   final String label;
@@ -239,7 +296,10 @@ class InfoPill extends StatelessWidget {
     final c = color ?? context.colors.onSurfaceVariant;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: context.colors.surfaceContainerHigh, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(
+        color: context.colors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(10),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -250,7 +310,10 @@ class InfoPill extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: context.text.labelMedium?.copyWith(color: c, fontWeight: FontWeight.w600),
+              style: context.text.labelMedium?.copyWith(
+                color: c,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

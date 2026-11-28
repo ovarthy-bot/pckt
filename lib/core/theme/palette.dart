@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Brand + semantic colors. Category colors are tuned to stay distinct
 /// from each other on both the dark and light surfaces.
@@ -42,5 +42,9 @@ abstract final class Palette {
   static const neutral = Color(0xFF8A90A0);
 
   /// Gradient used on the hero card.
-  static const heroGradient = [Color(0xFF6D5DF6), Color(0xFF3B2FB8), Color(0xFF1E1A5E)];
+  static const heroGradient = [
+    Color(0xFF6D5DF6),
+    Color(0xFF3B2FB8),
+    Color(0xFF1E1A5E),
+  ];
 }

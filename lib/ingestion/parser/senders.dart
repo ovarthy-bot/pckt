@@ -89,6 +89,19 @@ abstract final class Senders {
     'CSBBNK': 'CSB Bank',
     'DCBBNK': 'DCB Bank',
     'IMEIND': 'IME India',
+    // Turkey
+    'YAPIKREDI': 'Yapı Kredi',
+    'GARANTI': 'Garanti BBVA',
+    'AKBANK': 'Akbank',
+    'ISBANK': 'İş Bankası',
+    'ZIRAAT': 'Ziraat Bankası',
+    'VAKIFBANK': 'VakıfBank',
+    'HALKBANK': 'Halkbank',
+    'ENPARA': 'Enpara',
+    'QNB': 'QNB',
+    'DENIZBANK': 'DenizBank',
+    'KUVEYT': 'Kuveyt Türk',
+    'TKPAY': 'TK Pay',
   };
 
   /// Bank names as they appear in message text → a header fragment from

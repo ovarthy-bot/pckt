@@ -1,5 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/icons.dart';
 
@@ -32,7 +32,11 @@ class HeroCard extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         boxShadow: [
-          BoxShadow(color: Palette.violet.withValues(alpha: 0.25), blurRadius: 30, offset: const Offset(0, 12)),
+          BoxShadow(
+            color: Palette.violet.withValues(alpha: 0.25),
+            blurRadius: 30,
+            offset: const Offset(0, 12),
+          ),
         ],
       ),
       padding: const EdgeInsets.fromLTRB(22, 22, 22, 16),
@@ -41,7 +45,9 @@ class HeroCard extends StatelessWidget {
         children: [
           Text(
             'Spent in ${monthShort(month)}',
-            style: context.text.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.75)),
+            style: context.text.bodyMedium?.copyWith(
+              color: Colors.white.withValues(alpha: 0.75),
+            ),
           ),
           const SizedBox(height: 6),
           FittedBox(
@@ -60,15 +66,30 @@ class HeroCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _Pill(icon: PhosphorIconsBold.arrowDownLeft, label: 'In ${money(stats.income)}', tint: Palette.mint),
-              _Pill(icon: PhosphorIconsBold.calendarBlank, label: '${money(perDay)}/day', tint: Colors.white),
-              _Pill(icon: PhosphorIconsBold.receipt, label: '${stats.count} spends', tint: Colors.white),
+              _Pill(
+                icon: PhosphorIconsBold.arrowDownLeft,
+                label: 'In ${money(stats.income)}',
+                tint: Palette.mint,
+              ),
+              _Pill(
+                icon: PhosphorIconsBold.calendarBlank,
+                label: '${money(perDay)}/day',
+                tint: Colors.white,
+              ),
+              _Pill(
+                icon: PhosphorIconsBold.receipt,
+                label: '${stats.count} spends',
+                tint: Colors.white,
+              ),
             ],
           ),
           const SizedBox(height: 18),
           SizedBox(
             height: 64,
-            child: _DailyBars(daily: stats.daily, today: isCurrent ? now.day : null),
+            child: _DailyBars(
+              daily: stats.daily,
+              today: isCurrent ? now.day : null,
+            ),
           ),
         ],
       ),
@@ -85,7 +106,10 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(10),
+    ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -93,7 +117,10 @@ class _Pill extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: context.text.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+          style: context.text.labelMedium?.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ],
     ),
@@ -122,7 +149,11 @@ class _DailyBars extends StatelessWidget {
             tooltipBorderRadius: BorderRadius.circular(8),
             getTooltipItem: (group, _, rod, _) => BarTooltipItem(
               'Day ${group.x + 1}\n${money(rod.toY.round())}',
-              const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12),
+              const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+              ),
             ),
           ),
         ),
@@ -134,7 +165,9 @@ class _DailyBars extends StatelessWidget {
                 BarChartRodData(
                   toY: daily[i] == 0 ? maxY * 0.02 : daily[i].toDouble(),
                   width: 5,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(4),
+                  ),
                   color: i + 1 == today
                       ? Palette.mint
                       : today != null && i + 1 > today

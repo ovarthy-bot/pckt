@@ -8,13 +8,15 @@ const currencyTokenPattern =
     r'(?<![a-z])(?:usd|eur|gbp|aed|sar|qar|kwd|omr|bhd|sgd|myr|cad|aud|nzd|bdt|pkr|lkr|npr|idr|php|vnd|thb|ngn|'
     r'kes|zar|brl|mxn|jpy|krw)(?![a-z])|(?<![a-z])(?:rm|rp\.?)(?=\s?\d)|(?<![a-z])ksh\.?)';
 
-/// An amount as printed: "1,23,456.78", "12.500" (three decimals for KWD).
-const amountPattern = r'([0-9][0-9,]*(?:\.[0-9]{1,3})?)';
+/// An amount as printed: "1,23,456.78", "12.500" (three decimals for KWD),
+/// or Turkish / European style with a decimal comma: "4.086,80", "240,79".
+const amountPattern =
+    r'((?:[0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{1,2}|[0-9]+,[0-9]{1,2})(?![0-9,.]?[0-9])|[0-9][0-9,]*(?:\.[0-9]{1,3})?)';
 
-/// ISO codes that may follow the number ("12.50 USD").
+/// ISO codes that may follow the number ("12.50 USD", "4.086,80 TL").
 final currencySuffix = RegExp(
   r'^\s?(inr|usd|eur|gbp|aed|sar|qar|kwd|omr|bhd|sgd|myr|cad|aud|nzd|bdt|pkr|lkr|npr|idr|php|vnd|thb|ngn|kes|zar|'
-  r'brl|mxn|jpy|krw)(?![a-z])',
+  r'brl|mxn|jpy|krw|try|tl)(?![a-z])',
 );
 
 /// Rewrites markers that only mean a currency in their printed case
@@ -42,6 +44,7 @@ const _signs = {
   '฿': 'THB',
   '₦': 'NGN',
   '₺': 'TRY',
+  'tl': 'TRY',
   '৳': 'BDT',
   'rm': 'MYR',
   'rp': 'IDR',

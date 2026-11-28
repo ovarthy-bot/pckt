@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/icons.dart';
 import '../../core/theme/palette.dart';
@@ -11,7 +11,11 @@ final pickerColors = [
 ];
 
 class ColorSwatchPicker extends StatelessWidget {
-  const ColorSwatchPicker({super.key, required this.selected, required this.onSelected});
+  const ColorSwatchPicker({
+    super.key,
+    required this.selected,
+    required this.onSelected,
+  });
 
   final int selected;
   final ValueChanged<int> onSelected;
@@ -35,9 +39,20 @@ class ColorSwatchPicker extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Color(c),
                 shape: BoxShape.circle,
-                border: Border.all(color: c == selected ? context.colors.onSurface : Colors.transparent, width: 2.5),
+                border: Border.all(
+                  color: c == selected
+                      ? context.colors.onSurface
+                      : Colors.transparent,
+                  width: 2.5,
+                ),
               ),
-              child: c == selected ? const Icon(PhosphorIconsBold.check, color: Colors.white, size: 18) : null,
+              child: c == selected
+                  ? const Icon(
+                      PhosphorIconsBold.check,
+                      color: Colors.white,
+                      size: 18,
+                    )
+                  : null,
             ),
           ),
         ),
@@ -60,7 +75,8 @@ String accountKindLabel(AccountKind kind) => switch (kind) {
 };
 
 /// "HDFC Bank ••1234" style label.
-String accountLabel(Account a) => a.last4 == null || a.last4!.isEmpty ? a.name : '${a.name} ••${a.last4}';
+String accountLabel(Account a) =>
+    a.last4 == null || a.last4!.isEmpty ? a.name : '${a.name} ••${a.last4}';
 
 /// Rounded tile with an account's kind icon in its color.
 class AccountBadge extends StatelessWidget {

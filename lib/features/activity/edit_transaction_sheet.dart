@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
@@ -13,12 +13,13 @@ import '../../ui/widgets.dart';
 import '../settings/accounts_screen.dart';
 import '../settings/manage_widgets.dart';
 
-Future<void> showEditTransactionSheet(BuildContext context, TxnView view) => showModalBottomSheet(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  builder: (_) => _EditSheet(view: view),
-);
+Future<void> showEditTransactionSheet(BuildContext context, TxnView view) =>
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _EditSheet(view: view),
+    );
 
 class _EditSheet extends ConsumerStatefulWidget {
   const _EditSheet({required this.view});
@@ -31,7 +32,9 @@ class _EditSheet extends ConsumerStatefulWidget {
 class _EditSheetState extends ConsumerState<_EditSheet> {
   Transaction get _t => widget.view.txn;
   late var _currency = _t.currency;
-  late final _amount = TextEditingController(text: amountInputText(_t.amountMinor, currency: _t.currency));
+  late final _amount = TextEditingController(
+    text: amountInputText(_t.amountMinor, currency: _t.currency),
+  );
   late final _merchant = TextEditingController(text: _t.merchant ?? '');
   late final _note = TextEditingController(text: _t.note ?? '');
   late var _direction = _t.direction;
@@ -54,12 +57,23 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
       firstDate: DateTime(2015),
       lastDate: DateTime.now().add(const Duration(days: 1)),
     );
-    if (d != null) setState(() => _at = DateTime(d.year, d.month, d.day, _at.hour, _at.minute));
+    if (d != null) {
+      setState(
+        () => _at = DateTime(d.year, d.month, d.day, _at.hour, _at.minute),
+      );
+    }
   }
 
   Future<void> _pickTime() async {
-    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_at));
-    if (t != null) setState(() => _at = DateTime(_at.year, _at.month, _at.day, t.hour, t.minute));
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_at),
+    );
+    if (t != null) {
+      setState(
+        () => _at = DateTime(_at.year, _at.month, _at.day, t.hour, t.minute),
+      );
+    }
   }
 
   Future<void> _save() async {
@@ -69,16 +83,23 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
     final keepConversion = _currency == _t.currency && minor == _t.amountMinor;
     setState(() => _saving = true);
     final db = ref.read(databaseProvider);
-    final newMerchant = _merchant.text.trim().isEmpty ? null : _merchant.text.trim();
+    final newMerchant = _merchant.text.trim().isEmpty
+        ? null
+        : _merchant.text.trim();
     final oldMerchant = _t.merchant;
     final note = _note.text.trim().isEmpty ? null : _note.text.trim();
 
     // A credit can't keep an expense category (and vice versa); Transfers fits both.
     final cat = widget.view.category;
-    final kindMismatch = cat != null && cat.name != 'Transfers' && cat.isIncome != (_direction == TxnDirection.credit);
+    final kindMismatch =
+        cat != null &&
+        cat.name != 'Transfers' &&
+        cat.isIncome != (_direction == TxnDirection.credit);
 
     var renameAll = false;
-    if (oldMerchant != null && newMerchant != null && newMerchant != oldMerchant) {
+    if (oldMerchant != null &&
+        newMerchant != null &&
+        newMerchant != oldMerchant) {
       final others = await db.countTxnsWithMerchant(oldMerchant) - 1;
       if (others > 0 && mounted) {
         final all = await showDialog<bool>(
@@ -90,8 +111,14 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
               'Renaming all keeps their learned category too.',
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Just this one')),
-              FilledButton(onPressed: () => Navigator.pop(c, true), child: Text('All ${others + 1}')),
+              TextButton(
+                onPressed: () => Navigator.pop(c, false),
+                child: const Text('Just this one'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(c, true),
+                child: Text('All ${others + 1}'),
+              ),
             ],
           ),
         );
@@ -109,8 +136,12 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
         _t.id,
         amountMinor: minor,
         currency: Value(_currency),
-        convertedMinor: keepConversion ? const Value.absent() : const Value(null),
-        convertedCurrency: keepConversion ? const Value.absent() : const Value(null),
+        convertedMinor: keepConversion
+            ? const Value.absent()
+            : const Value(null),
+        convertedCurrency: keepConversion
+            ? const Value.absent()
+            : const Value(null),
         direction: _direction,
         occurredAt: _at,
         merchant: newMerchant,
@@ -127,7 +158,9 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
     final accounts = (ref.watch(allAccountsProvider).value ?? const <Account>[])
         .where((a) => !a.archived || a.id == _t.accountId)
         .toList();
-    final color = _direction == TxnDirection.credit ? Palette.income : context.colors.onSurface;
+    final color = _direction == TxnDirection.credit
+        ? Palette.income
+        : context.colors.onSurface;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -159,7 +192,10 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
               color: color,
               currency: _currency,
               onCurrencyTap: () async {
-                final c = await showCurrencyPicker(context, selected: _currency);
+                final c = await showCurrencyPicker(
+                  context,
+                  selected: _currency,
+                );
                 if (c == null || c == _currency) return;
                 setState(() {
                   _currency = c;
@@ -182,7 +218,10 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _pickDate,
-                    icon: const Icon(PhosphorIconsRegular.calendarBlank, size: 18),
+                    icon: const Icon(
+                      PhosphorIconsRegular.calendarBlank,
+                      size: 18,
+                    ),
                     label: Text(dayLabel(_at)),
                   ),
                 ),
@@ -202,7 +241,10 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Account'),
               items: [
-                const DropdownMenuItem<int?>(value: null, child: Text('No account')),
+                const DropdownMenuItem<int?>(
+                  value: null,
+                  child: Text('No account'),
+                ),
                 for (final a in accounts)
                   DropdownMenuItem<int?>(
                     value: a.id,
@@ -210,7 +252,12 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
                       children: [
                         AccountBadge(account: a, size: 26),
                         const SizedBox(width: 10),
-                        Flexible(child: Text(accountLabel(a), overflow: TextOverflow.ellipsis)),
+                        Flexible(
+                          child: Text(
+                            accountLabel(a),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -223,18 +270,29 @@ class _EditSheetState extends ConsumerState<_EditSheet> {
               minLines: 1,
               maxLines: 4,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Note', prefixIcon: Icon(PhosphorIconsRegular.notePencil)),
+              decoration: const InputDecoration(
+                labelText: 'Note',
+                prefixIcon: Icon(PhosphorIconsRegular.notePencil),
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               'The original SMS/email stays attached as evidence.',
-              style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 16),
             ListenableBuilder(
               listenable: _amount,
               builder: (_, _) => FilledButton(
-                onPressed: !_saving && (parseAmountInput(_amount.text, currency: _currency) ?? 0) > 0 ? _save : null,
+                onPressed:
+                    !_saving &&
+                        (parseAmountInput(_amount.text, currency: _currency) ??
+                                0) >
+                            0
+                    ? _save
+                    : null,
                 child: const Text('Save'),
               ),
             ),

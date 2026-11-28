@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -35,8 +35,14 @@ class DashboardScreen extends ConsumerWidget {
                 child: _Header(month: month, syncing: sync.running),
               ),
               ...txns.when(
-                loading: () => [const SliverFillRemaining(child: Center(child: CircularProgressIndicator()))],
-                error: (e, _) => [SliverFillRemaining(child: Center(child: Text('$e')))],
+                loading: () => [
+                  const SliverFillRemaining(
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ],
+                error: (e, _) => [
+                  SliverFillRemaining(child: Center(child: Text('$e'))),
+                ],
                 data: (list) {
                   final stats = MonthStats(list, month);
                   return [
@@ -47,12 +53,18 @@ class DashboardScreen extends ConsumerWidget {
                           HeroCard(stats: stats, month: month),
                           const SizedBox(height: 12),
                           BudgetCard(hasSpending: stats.spent > 0),
-                          if (review > 0) ...[const SizedBox(height: 12), _ReviewBanner(count: review)],
+                          if (review > 0) ...[
+                            const SizedBox(height: 12),
+                            _ReviewBanner(count: review),
+                          ],
                           if (stats.unconverted > 0) ...[
                             const SizedBox(height: 12),
                             _ForeignBanner(count: stats.unconverted),
                           ],
-                          if (!sync.enabled && list.isEmpty) ...[const SizedBox(height: 12), const _ConnectSmsCard()],
+                          if (!sync.enabled && list.isEmpty) ...[
+                            const SizedBox(height: 12),
+                            const _ConnectSmsCard(),
+                          ],
                           const SizedBox(height: 20),
                           if (stats.categories.isNotEmpty) ...[
                             const SectionHeader('Where it went'),
@@ -72,8 +84,7 @@ class DashboardScreen extends ConsumerWidget {
                         child: EmptyState(
                           icon: PhosphorIconsFill.receipt,
                           title: 'Nothing here yet',
-                          message:
-                              'Transactions from your bank SMS show up automatically. You can also add one with +.',
+                          message: 'Transactions from your bank SMS show up automatically. You can also add one with +.',
                         ),
                       )
                     else
@@ -84,7 +95,8 @@ class DashboardScreen extends ConsumerWidget {
                           itemBuilder: (_, i) => TransactionTile(
                             view: list[i],
                             showDate: true,
-                            onTap: () => showTransactionSheet(context, list[i].txn.id),
+                            onTap: () =>
+                                showTransactionSheet(context, list[i].txn.id),
                           ),
                         ),
                       ),
@@ -118,9 +130,18 @@ class _Header extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_greeting(), style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
+                Text(
+                  _greeting(),
+                  style: context.text.bodyMedium?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Row(children: [Text(monthLabel(month), style: context.text.headlineSmall)]),
+                Row(
+                  children: [
+                    Text(monthLabel(month), style: context.text.headlineSmall),
+                  ],
+                ),
               ],
             ),
           ),
@@ -158,8 +179,12 @@ class _SyncButton extends ConsumerStatefulWidget {
   ConsumerState<_SyncButton> createState() => _SyncButtonState();
 }
 
-class _SyncButtonState extends ConsumerState<_SyncButton> with SingleTickerProviderStateMixin {
-  late final _spin = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+class _SyncButtonState extends ConsumerState<_SyncButton>
+    with SingleTickerProviderStateMixin {
+  late final _spin = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
 
   @override
   void didUpdateWidget(_SyncButton old) {
@@ -176,8 +201,13 @@ class _SyncButtonState extends ConsumerState<_SyncButton> with SingleTickerProvi
   @override
   Widget build(BuildContext context) => IconButton.filledTonal(
     tooltip: 'Sync SMS',
-    onPressed: widget.syncing ? null : () => ref.read(smsSyncProvider.notifier).sync(),
-    icon: RotationTransition(turns: _spin, child: const Icon(PhosphorIconsBold.arrowsClockwise, size: 20)),
+    onPressed: widget.syncing
+        ? null
+        : () => ref.read(smsSyncProvider.notifier).sync(),
+    icon: RotationTransition(
+      turns: _spin,
+      child: const Icon(PhosphorIconsBold.arrowsClockwise, size: 20),
+    ),
   );
 }
 
@@ -197,7 +227,9 @@ class _ReviewBanner extends StatelessWidget {
         Expanded(
           child: Text(
             '$count transaction${count == 1 ? '' : 's'} need${count == 1 ? 's' : ''} a quick look',
-            style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+            style: context.text.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
         const Icon(PhosphorIconsBold.caretRight, size: 18),
@@ -217,12 +249,17 @@ class _ForeignBanner extends StatelessWidget {
     onTap: () => context.go('/activity?filter=foreign'),
     child: Row(
       children: [
-        Icon(PhosphorIconsFill.globeHemisphereWest, color: context.colors.onSurfaceVariant),
+        Icon(
+          PhosphorIconsFill.globeHemisphereWest,
+          color: context.colors.onSurfaceVariant,
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
             '$count payment${count == 1 ? '' : 's'} in other currencies not in these totals',
-            style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+            style: context.text.titleSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
         const Icon(PhosphorIconsBold.caretRight, size: 18),
@@ -255,7 +292,9 @@ class _ConnectSmsCard extends ConsumerWidget {
               Text('Connect SMS', style: context.text.titleMedium),
               Text(
                 'Track card, bank & UPI spends automatically',
-                style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                style: context.text.bodySmall?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ],
           ),

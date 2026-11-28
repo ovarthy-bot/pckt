@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/icons.dart';
@@ -13,17 +13,18 @@ import 'conversion_sheet.dart';
 import '../settings/manage_widgets.dart' show accountLabel;
 import 'edit_transaction_sheet.dart';
 
-Future<void> showTransactionSheet(BuildContext context, int id) => showModalBottomSheet(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  builder: (_) => DraggableScrollableSheet(
-    expand: false,
-    initialChildSize: 0.75,
-    maxChildSize: 0.95,
-    builder: (_, scroll) => TransactionSheet(id: id, scroll: scroll),
-  ),
-);
+Future<void> showTransactionSheet(BuildContext context, int id) =>
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.75,
+        maxChildSize: 0.95,
+        builder: (_, scroll) => TransactionSheet(id: id, scroll: scroll),
+      ),
+    );
 
 class TransactionSheet extends ConsumerWidget {
   const TransactionSheet({super.key, required this.id, required this.scroll});
@@ -45,7 +46,11 @@ class TransactionSheet extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
       children: [
         Center(
-          child: CategoryBadge(category: view.category, isTransfer: t.isTransfer, size: 64),
+          child: CategoryBadge(
+            category: view.category,
+            isTransfer: t.isTransfer,
+            size: 64,
+          ),
         ),
         const SizedBox(height: 14),
         Center(
@@ -61,18 +66,26 @@ class TransactionSheet extends ConsumerWidget {
           Center(
             child: Text(
               '≈ ${money(t.convertedMinor!, currency: t.convertedCurrency, forceDecimals: true)}',
-              style: context.text.titleSmall?.copyWith(color: context.colors.onSurfaceVariant),
+              style: context.text.titleSmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ),
         const SizedBox(height: 4),
         Center(
-          child: Text(txnTitle(t), style: context.text.titleMedium, textAlign: TextAlign.center),
+          child: Text(
+            txnTitle(t),
+            style: context.text.titleMedium,
+            textAlign: TextAlign.center,
+          ),
         ),
         const SizedBox(height: 4),
         Center(
           child: Text(
             dateTimeLabel(t.occurredAt),
-            style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+            style: context.text.bodySmall?.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
         ),
         const SizedBox(height: 14),
@@ -83,10 +96,17 @@ class TransactionSheet extends ConsumerWidget {
           children: [
             InfoPill(icon: modeIcon(t.mode), label: modeLabel(t.mode)),
             if (view.account != null)
-              InfoPill(icon: PhosphorIconsBold.bank, label: accountLabel(view.account!))
+              InfoPill(
+                icon: PhosphorIconsBold.bank,
+                label: accountLabel(view.account!),
+              )
             else if (t.accountHint != null)
-              InfoPill(icon: PhosphorIconsBold.bank, label: '••${t.accountHint}'),
-            if (t.reference != null) InfoPill(icon: PhosphorIconsBold.hash, label: t.reference!),
+              InfoPill(
+                icon: PhosphorIconsBold.bank,
+                label: '••${t.accountHint}',
+              ),
+            if (t.reference != null)
+              InfoPill(icon: PhosphorIconsBold.hash, label: t.reference!),
             if (t.counterparty != null && t.counterparty != t.merchant)
               InfoPill(icon: PhosphorIconsBold.at, label: t.counterparty!),
           ],
@@ -102,7 +122,11 @@ class TransactionSheet extends ConsumerWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(PhosphorIconsRegular.notePencil, size: 18, color: context.colors.onSurfaceVariant),
+                Icon(
+                  PhosphorIconsRegular.notePencil,
+                  size: 18,
+                  color: context.colors.onSurfaceVariant,
+                ),
                 const SizedBox(width: 10),
                 Expanded(child: Text(t.note!, style: context.text.bodyMedium)),
               ],
@@ -124,10 +148,15 @@ class TransactionSheet extends ConsumerWidget {
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                const Icon(PhosphorIconsFill.globeHemisphereWest, color: Palette.amber),
+                const Icon(
+                  PhosphorIconsFill.globeHemisphereWest,
+                  color: Palette.amber,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text("Paid in ${t.currency}, so it isn't in your ${Currencies.home} totals or budgets yet."),
+                  child: Text(
+                    "Paid in ${t.currency}, so it isn't in your ${Currencies.home} totals or budgets yet.",
+                  ),
                 ),
                 TextButton(
                   onPressed: () => showConversionSheet(context, t),
@@ -154,10 +183,20 @@ class TransactionSheet extends ConsumerWidget {
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                const Icon(PhosphorIconsFill.warningCircle, color: Palette.amber),
+                const Icon(
+                  PhosphorIconsFill.warningCircle,
+                  color: Palette.amber,
+                ),
                 const SizedBox(width: 12),
-                const Expanded(child: Text('Parsed with low confidence. Does this look right?')),
-                TextButton(onPressed: () => db.confirm(id), child: const Text('Looks right')),
+                const Expanded(
+                  child: Text(
+                    'Parsed with low confidence. Does this look right?',
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => db.confirm(id),
+                  child: const Text('Looks right'),
+                ),
               ],
             ),
           ),
@@ -167,14 +206,17 @@ class TransactionSheet extends ConsumerWidget {
         CategoryPicker(
           selectedId: t.categoryId,
           income: credit,
-          onSelected: (c) => db.setCategory(id, c.id, learnPattern: t.merchant?.toLowerCase()),
+          onSelected: (c) =>
+              db.setCategory(id, c.id, learnPattern: t.merchant?.toLowerCase()),
         ),
         if (t.merchant != null)
           Padding(
             padding: const EdgeInsets.only(top: 8, left: 4),
             child: Text(
               'Future ${t.merchant} transactions will use the category you pick.',
-              style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ),
         const SizedBox(height: 12),
@@ -195,17 +237,27 @@ class TransactionSheet extends ConsumerWidget {
             foregroundColor: Palette.coral,
             minimumSize: const Size.fromHeight(50),
             side: BorderSide(color: Palette.coral.withValues(alpha: 0.4)),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
           onPressed: () async {
             final ok = await showDialog<bool>(
               context: context,
               builder: (c) => AlertDialog(
                 title: const Text('Delete transaction?'),
-                content: const Text('The source message stays hidden so it won\'t be re-imported.'),
+                content: const Text(
+                  'The source message stays hidden so it won\'t be re-imported.',
+                ),
                 actions: [
-                  TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-                  TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
+                  TextButton(
+                    onPressed: () => Navigator.pop(c, false),
+                    child: const Text('Cancel'),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(c, true),
+                    child: const Text('Delete'),
+                  ),
                 ],
               ),
             );
@@ -239,9 +291,18 @@ class _DuplicatePanel extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(PhosphorIconsFill.copy, color: Palette.amber, size: 20),
+              const Icon(
+                PhosphorIconsFill.copy,
+                color: Palette.amber,
+                size: 20,
+              ),
               const SizedBox(width: 10),
-              Text('Possible duplicate', style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                'Possible duplicate',
+                style: context.text.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -253,12 +314,17 @@ class _DuplicatePanel extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(onPressed: () => db.confirm(id), child: const Text('Keep both')),
+                child: OutlinedButton(
+                  onPressed: () => db.confirm(id),
+                  child: const Text('Keep both'),
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(44),
+                  ),
                   onPressed: other == null
                       ? null
                       : () async {
@@ -292,7 +358,10 @@ class _SourceCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: context.colors.surfaceContainerHigh, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(
+          color: context.colors.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(16),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -300,17 +369,28 @@ class _SourceCard extends StatelessWidget {
               children: [
                 Icon(icon, size: 16, color: context.colors.onSurfaceVariant),
                 const SizedBox(width: 8),
-                Expanded(child: Text(message.sender, style: context.text.labelLarge)),
+                Expanded(
+                  child: Text(message.sender, style: context.text.labelLarge),
+                ),
                 if (message.parseStatus == ParseStatus.merged)
-                  const InfoPill(icon: PhosphorIconsBold.gitMerge, label: 'merged', color: Palette.mint),
+                  const InfoPill(
+                    icon: PhosphorIconsBold.gitMerge,
+                    label: 'merged',
+                    color: Palette.mint,
+                  ),
               ],
             ),
             const SizedBox(height: 8),
-            SelectableText(message.body, style: context.text.bodySmall?.copyWith(height: 1.45)),
+            SelectableText(
+              message.body,
+              style: context.text.bodySmall?.copyWith(height: 1.45),
+            ),
             const SizedBox(height: 6),
             Text(
               dateTimeLabel(message.receivedAt),
-              style: context.text.labelSmall?.copyWith(color: context.colors.onSurfaceVariant),
+              style: context.text.labelSmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ],
         ),

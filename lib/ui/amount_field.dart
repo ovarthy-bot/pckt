@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -8,8 +8,9 @@ import 'widgets.dart';
 final _groups = <String, NumberFormat>{};
 
 /// Whole-unit grouping: Indian (1,23,456) for INR, thousands elsewhere.
-NumberFormat _group(String currency) =>
-    _groups[currency] ??= currency == 'INR' ? NumberFormat('#,##,##0', 'en_IN') : NumberFormat('#,##0', 'en');
+NumberFormat _group(String currency) => _groups[currency] ??= currency == 'INR'
+    ? NumberFormat('#,##,##0', 'en_IN')
+    : NumberFormat('#,##0', 'en');
 
 /// Minor units → editable text: "12,500" or "12,500.5" (INR by default).
 String amountInputText(int minor, {String currency = 'INR'}) {
@@ -39,17 +40,26 @@ class AmountInputFormatter extends TextInputFormatter {
   final String currency;
 
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     final raw = newValue.text.replaceAll(RegExp(r'[^0-9.]'), '');
     if (raw.isEmpty) return const TextEditingValue();
     final digits = currencyDigits(currency);
     final dot = raw.indexOf('.');
     var whole = dot < 0 ? raw : raw.substring(0, dot);
-    var frac = dot < 0 || digits == 0 ? null : raw.substring(dot + 1).replaceAll('.', '');
+    var frac = dot < 0 || digits == 0
+        ? null
+        : raw.substring(dot + 1).replaceAll('.', '');
     if (frac != null && frac.length > digits) frac = frac.substring(0, digits);
     whole = whole.replaceFirst(RegExp(r'^0+(?=\d)'), '');
-    if (whole.length > 13) return oldValue; // ₹99,999 crore / ¥9 trillion is plenty
-    final grouped = whole.isEmpty ? '0' : _group(currency).format(int.parse(whole));
+    if (whole.length > 13) {
+      return oldValue; // ₹99,999 crore / ¥9 trillion is plenty
+    }
+    final grouped = whole.isEmpty
+        ? '0'
+        : _group(currency).format(int.parse(whole));
     final text = frac == null ? grouped : '$grouped.$frac';
     return TextEditingValue(
       text: text,
@@ -91,7 +101,9 @@ class AmountField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final code = currency ?? Currencies.home;
-    final prefixStyle = context.text.displaySmall?.copyWith(color: context.colors.onSurfaceVariant);
+    final prefixStyle = context.text.displaySmall?.copyWith(
+      color: context.colors.onSurfaceVariant,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -99,12 +111,19 @@ class AmountField extends StatelessWidget {
           controller: controller,
           autofocus: autofocus,
           textAlign: TextAlign.center,
-          keyboardType: TextInputType.numberWithOptions(decimal: currencyDigits(code) > 0),
+          keyboardType: TextInputType.numberWithOptions(
+            decimal: currencyDigits(code) > 0,
+          ),
           inputFormatters: [AmountInputFormatter(currency: code)],
-          style: context.text.displaySmall?.copyWith(color: color, fontFeatures: const [FontFeature.tabularFigures()]),
+          style: context.text.displaySmall?.copyWith(
+            color: color,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
           decoration: InputDecoration(
             hintText: hint,
-            prefixText: onCurrencyTap == null ? '${currencySymbol(code)} ' : null,
+            prefixText: onCurrencyTap == null
+                ? '${currencySymbol(code)} '
+                : null,
             prefixStyle: prefixStyle,
             prefixIcon: onCurrencyTap == null
                 ? null
@@ -114,7 +133,9 @@ class AmountField extends StatelessWidget {
                       onPressed: onCurrencyTap,
                       child: Text(
                         currencySymbol(code),
-                        style: context.text.headlineSmall?.copyWith(color: context.colors.primary),
+                        style: context.text.headlineSmall?.copyWith(
+                          color: context.colors.primary,
+                        ),
                       ),
                     ),
                   ),

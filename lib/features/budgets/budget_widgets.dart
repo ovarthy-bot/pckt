@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,7 +13,8 @@ import 'budget_providers.dart';
 Color budgetColor(BudgetProgress p, {Color? normal}) => switch (p.level) {
   BudgetLevel.over => Palette.coral,
   BudgetLevel.warning => Palette.amber,
-  BudgetLevel.ok => normal ?? (p.category == null ? Palette.violet : Color(p.category!.color)),
+  BudgetLevel.ok =>
+    normal ?? (p.category == null ? Palette.violet : Color(p.category!.color)),
 };
 
 class BudgetBar extends StatelessWidget {
@@ -37,7 +38,9 @@ class BudgetBar extends StatelessWidget {
             value: v,
             minHeight: height,
             color: color,
-            backgroundColor: color.withValues(alpha: context.isDark ? 0.16 : 0.14),
+            backgroundColor: color.withValues(
+              alpha: context.isDark ? 0.16 : 0.14,
+            ),
           ),
         ),
       ),
@@ -49,7 +52,9 @@ class BudgetBar extends StatelessWidget {
 String paceLabel(BudgetProgress p) {
   if (p.remainingMinor < 0) return '${money(-p.remainingMinor)} over';
   if (p.daysLeft <= 0) return '${money(p.remainingMinor)} left unspent';
-  if (p.remainingMinor == 0) return 'Nothing left for ${p.daysLeft} day${p.daysLeft == 1 ? '' : 's'}';
+  if (p.remainingMinor == 0) {
+    return 'Nothing left for ${p.daysLeft} day${p.daysLeft == 1 ? '' : 's'}';
+  }
   return '${money(p.perDayLeftMinor)}/day left for ${p.daysLeft} day${p.daysLeft == 1 ? '' : 's'}';
 }
 
@@ -76,7 +81,9 @@ class BudgetCard extends ConsumerWidget {
             Expanded(
               child: Text(
                 'Set a monthly budget',
-                style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                style: context.text.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             const Icon(PhosphorIconsBold.caretRight, size: 18),
@@ -94,9 +101,18 @@ class BudgetCard extends ConsumerWidget {
         children: [
           Row(
             children: [
-              Text('Budget', style: context.text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                'Budget',
+                style: context.text.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const Spacer(),
-              Icon(PhosphorIconsBold.caretRight, size: 16, color: context.colors.onSurfaceVariant),
+              Icon(
+                PhosphorIconsBold.caretRight,
+                size: 16,
+                color: context.colors.onSurfaceVariant,
+              ),
             ],
           ),
           if (overall != null) ...[
@@ -107,19 +123,25 @@ class BudgetCard extends ConsumerWidget {
               children: [
                 Text(
                   money(overall.spentMinor),
-                  style: context.text.titleLarge?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                  style: context.text.titleLarge?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
                     'of ${money(overall.limitMinor)}',
-                    style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
+                    style: context.text.bodyMedium?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 Text(
                   '${(overall.ratio * 100).round()}%',
                   style: context.text.titleSmall?.copyWith(
-                    color: overall.level == BudgetLevel.ok ? null : budgetColor(overall),
+                    color: overall.level == BudgetLevel.ok
+                        ? null
+                        : budgetColor(overall),
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -131,7 +153,9 @@ class BudgetCard extends ConsumerWidget {
             Text(
               paceLabel(overall),
               style: context.text.bodySmall?.copyWith(
-                color: overall.remainingMinor < 0 ? Palette.coral : context.colors.onSurfaceVariant,
+                color: overall.remainingMinor < 0
+                    ? Palette.coral
+                    : context.colors.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -174,7 +198,9 @@ class _CategoryBudgetRow extends StatelessWidget {
                   Text(
                     '${moneyCompact(progress.spentMinor)} / ${moneyCompact(progress.limitMinor)}',
                     style: context.text.labelMedium?.copyWith(
-                      color: progress.level == BudgetLevel.ok ? context.colors.onSurfaceVariant : budgetColor(progress),
+                      color: progress.level == BudgetLevel.ok
+                          ? context.colors.onSurfaceVariant
+                          : budgetColor(progress),
                       fontWeight: FontWeight.w600,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),

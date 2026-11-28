@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -72,11 +72,15 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                 children: [
                   const Icon(PhosphorIconsFill.sparkle, color: Palette.violet),
                   const SizedBox(width: 10),
-                  Expanded(child: Text('Ask Pckt', style: context.text.headlineSmall)),
+                  Expanded(
+                    child: Text('Ask Pckt', style: context.text.headlineSmall),
+                  ),
                   if (chat.entries.isNotEmpty)
                     IconButton(
                       tooltip: 'New chat',
-                      onPressed: chat.busy ? null : ref.read(assistantProvider.notifier).reset,
+                      onPressed: chat.busy
+                          ? null
+                          : ref.read(assistantProvider.notifier).reset,
                       icon: const Icon(PhosphorIconsRegular.notePencil),
                     ),
                   IconButton(
@@ -97,12 +101,19 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                       children: [
                         for (final e in chat.entries) _Bubble(entry: e),
-                        if (chat.busy) _Working(activity: chat.working!, partial: chat.partial, status: chat.status),
-                        if (chat.proposal != null) _ProposalCard(proposal: chat.proposal!),
+                        if (chat.busy)
+                          _Working(
+                            activity: chat.working!,
+                            partial: chat.partial,
+                            status: chat.status,
+                          ),
+                        if (chat.proposal != null)
+                          _ProposalCard(proposal: chat.proposal!),
                       ],
                     ),
             ),
-            if (ready) _InputBar(controller: _input, busy: chat.busy, onSend: _send),
+            if (ready)
+              _InputBar(controller: _input, busy: chat.busy, onSend: _send),
           ],
         ),
       ),
@@ -147,7 +158,9 @@ class _Intro extends StatelessWidget {
       const SizedBox(height: 6),
       Text(
         'Answers are computed from your transactions on this phone. Only the query results are sent to the model.',
-        style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
+        style: context.text.bodyMedium?.copyWith(
+          color: context.colors.onSurfaceVariant,
+        ),
       ),
       const SizedBox(height: 20),
       Wrap(
@@ -156,7 +169,11 @@ class _Intro extends StatelessWidget {
         children: [
           for (final s in _suggestions)
             ActionChip(
-              avatar: const Icon(PhosphorIconsBold.sparkle, size: 16, color: Palette.violet),
+              avatar: const Icon(
+                PhosphorIconsBold.sparkle,
+                size: 16,
+                color: Palette.violet,
+              ),
               label: Text(s),
               onPressed: () => onPick(s),
             ),
@@ -179,17 +196,26 @@ class _Bubble extends StatelessWidget {
         : error
         ? Palette.coral.withValues(alpha: 0.12)
         : context.colors.surfaceContainerHigh;
-    final fg = mine ? Colors.white : (error ? Palette.coral : context.colors.onSurface);
+    final fg = mine
+        ? Colors.white
+        : (error ? Palette.coral : context.colors.onSurface);
     final style = context.text.bodyMedium?.copyWith(color: fg, height: 1.4);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Column(
-        crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        crossAxisAlignment: mine
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
         children: [
-          if (entry.activity.isNotEmpty) ...[_ActivityChips(entry.activity), const SizedBox(height: 6)],
+          if (entry.activity.isNotEmpty) ...[
+            _ActivityChips(entry.activity),
+            const SizedBox(height: 6),
+          ],
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.84),
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.sizeOf(context).width * 0.84,
+            ),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
@@ -203,7 +229,9 @@ class _Bubble extends StatelessWidget {
               ),
               child: mine || error
                   ? Text(entry.text, style: style)
-                  : SelectionArea(child: ChatMarkdown(entry.text, style: style)),
+                  : SelectionArea(
+                      child: ChatMarkdown(entry.text, style: style),
+                    ),
             ),
           ),
         ],
@@ -230,7 +258,11 @@ class _ActivityChips extends StatelessWidget {
     runSpacing: 6,
     children: [
       for (final a in activity)
-        InfoPill(icon: _toolIcon(a.tool), label: a.summary, color: a.isError ? Palette.coral : null),
+        InfoPill(
+          icon: _toolIcon(a.tool),
+          label: a.summary,
+          color: a.isError ? Palette.coral : null,
+        ),
     ],
   );
 }
@@ -247,7 +279,10 @@ class _Working extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (activity.isNotEmpty) ...[_ActivityChips(activity), const SizedBox(height: 8)],
+        if (activity.isNotEmpty) ...[
+          _ActivityChips(activity),
+          const SizedBox(height: 8),
+        ],
         if (partial != null) ...[
           // The answer as the on-device model writes it.
           _Bubble(entry: ChatEntry(ChatRole.assistant, partial!)),
@@ -255,12 +290,20 @@ class _Working extends StatelessWidget {
         ],
         Row(
           children: [
-            const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
             const SizedBox(width: 10),
             Flexible(
               child: Text(
-                partial != null ? 'Writing…' : status ?? (activity.isEmpty ? 'Thinking…' : 'Working…'),
-                style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                partial != null
+                    ? 'Writing…'
+                    : status ?? (activity.isEmpty ? 'Thinking…' : 'Working…'),
+                style: context.text.bodySmall?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ),
           ],
@@ -286,7 +329,11 @@ class _ProposalCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Icon(PhosphorIconsBold.tag, color: Palette.amber, size: 18),
+                const Icon(
+                  PhosphorIconsBold.tag,
+                  color: Palette.amber,
+                  size: 18,
+                ),
                 const SizedBox(width: 8),
                 Text('Confirm change', style: context.text.titleMedium),
               ],
@@ -297,13 +344,18 @@ class _ProposalCard extends ConsumerWidget {
             Text(
               '${money(proposal.total)} in total'
               '${proposal.learnMerchants.isEmpty ? '' : ' · future payments to these merchants will follow'}',
-              style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                TextButton(onPressed: () => ctrl.answerProposal(false), child: const Text('Cancel')),
+                TextButton(
+                  onPressed: () => ctrl.answerProposal(false),
+                  child: const Text('Cancel'),
+                ),
                 const SizedBox(width: 8),
                 FilledButton.icon(
                   onPressed: () => ctrl.answerProposal(true),
@@ -320,7 +372,11 @@ class _ProposalCard extends ConsumerWidget {
 }
 
 class _InputBar extends StatelessWidget {
-  const _InputBar({required this.controller, required this.busy, required this.onSend});
+  const _InputBar({
+    required this.controller,
+    required this.busy,
+    required this.onSend,
+  });
   final TextEditingController controller;
   final bool busy;
   final VoidCallback onSend;
@@ -342,8 +398,14 @@ class _InputBar extends StatelessWidget {
               hintText: 'Ask about your spending…',
               filled: true,
               fillColor: context.colors.surfaceContainerHigh,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(24),
+                borderSide: BorderSide.none,
+              ),
             ),
           ),
         ),

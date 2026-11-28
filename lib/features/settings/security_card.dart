@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/security/app_lock.dart';
@@ -26,7 +26,8 @@ class SecurityCard extends ConsumerWidget {
                 : (v) async {
                     final error = await ctrl.setEnabled(v);
                     if (error != null && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text(error)));
                     }
                   },
             secondary: const Icon(PhosphorIconsRegular.fingerprint),
@@ -40,16 +41,24 @@ class SecurityCard extends ConsumerWidget {
             onChanged: ctrl.setHideInRecents,
             secondary: const Icon(PhosphorIconsRegular.eyeSlash),
             title: const Text('Hide in recent apps'),
-            subtitle: const Text('Blanks Pckt in the app switcher and blocks screenshots.'),
+            subtitle: const Text(
+              'Blanks Pckt in the app switcher and blocks screenshots.',
+            ),
           ),
           ValueListenableBuilder(
             valueListenable: DbEncryption.status,
             builder: (context, status, _) => ListTile(
               leading: Icon(
-                status.encrypted ? PhosphorIconsRegular.lockSimple : PhosphorIconsRegular.warningCircle,
+                status.encrypted
+                    ? PhosphorIconsRegular.lockSimple
+                    : PhosphorIconsRegular.warningCircle,
                 color: status.encrypted ? Palette.mint : Palette.amber,
               ),
-              title: Text(status.encrypted ? 'Database encrypted' : 'Database not encrypted'),
+              title: Text(
+                status.encrypted
+                    ? 'Database encrypted'
+                    : 'Database not encrypted',
+              ),
               subtitle: Text(
                 status.encrypted
                     ? 'AES-256 (SQLCipher${status.cipherVersion == null ? '' : ' ${status.cipherVersion!.split(' ').first}'}). '

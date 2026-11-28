@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -80,12 +80,15 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
 
   /// App passwords are shown in groups ("abcd efgh ijkl mnop"); the spaces
   /// aren't part of them.
-  String get _secret => _provider == EmailProvider.gmail || _provider == EmailProvider.yahoo
+  String get _secret =>
+      _provider == EmailProvider.gmail || _provider == EmailProvider.yahoo
       ? _password.text.replaceAll(RegExp(r'\s'), '')
       : _password.text;
 
   String? _validate() {
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_address.text.trim())) return 'Enter your email address';
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_address.text.trim())) {
+      return 'Enter your email address';
+    }
     if (_password.text.isEmpty) return 'Enter the app password';
     if (_host.text.trim().isEmpty) return 'Enter the IMAP server';
     return null;
@@ -95,11 +98,15 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
     final invalid = _validate();
     if (invalid != null) return setState(() => _result = (false, invalid));
     setState(() => _busy = true);
-    final error = await ref.read(emailSyncProvider.notifier).testConnection(_account, _secret);
+    final error = await ref
+        .read(emailSyncProvider.notifier)
+        .testConnection(_account, _secret);
     if (!mounted) return;
     setState(() {
       _busy = false;
-      _result = error == null ? (true, 'Connected — inbox found.') : (false, error);
+      _result = error == null
+          ? (true, 'Connected — inbox found.')
+          : (false, error);
     });
   }
 
@@ -113,24 +120,35 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
     if (ok) return _done();
     setState(() {
       _busy = false;
-      _result = (false, ref.read(emailSyncProvider).error ?? 'Could not connect');
+      _result = (
+        false,
+        ref.read(emailSyncProvider).error ?? 'Could not connect',
+      );
     });
   }
 
   Future<void> _google() async {
     setState(() => _busy = true);
-    final ok = await ref.read(emailSyncProvider.notifier).connectGoogle(months: _months);
+    final ok = await ref
+        .read(emailSyncProvider.notifier)
+        .connectGoogle(months: _months);
     if (!mounted) return;
     if (ok) return _done();
     setState(() {
       _busy = false;
-      _result = (false, ref.read(emailSyncProvider).error ?? 'Google sign-in failed');
+      _result = (
+        false,
+        ref.read(emailSyncProvider).error ?? 'Google sign-in failed',
+      );
     });
   }
 
   void _done() {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Email connected — importing in the background')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Email connected — importing in the background'),
+      ),
+    );
     Navigator.of(context).pop();
   }
 
@@ -152,7 +170,9 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
                   child: Text(
                     'Pckt only reads messages that look like bank alerts or receipts, on this phone. '
                     'Your password stays in the Android keystore and is only sent to your mail server.',
-                    style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
+                    style: context.text.bodyMedium?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],
@@ -168,11 +188,15 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
                   const SizedBox(height: 4),
                   Text(
                     'Sign in with Google and allow read-only access. No app password needed.',
-                    style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                    style: context.text.bodySmall?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(46),
+                    ),
                     onPressed: _busy ? null : _google,
                     icon: const Icon(PhosphorIconsBold.googleLogo, size: 18),
                     label: const Text('Sign in with Google'),
@@ -185,7 +209,9 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
               child: Text(
                 'or connect any mailbox with an app password',
                 textAlign: TextAlign.center,
-                style: context.text.labelMedium?.copyWith(color: context.colors.onSurfaceVariant),
+                style: context.text.labelMedium?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ),
           ] else
@@ -196,7 +222,11 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
             runSpacing: 8,
             children: [
               for (final p in _imapProviders)
-                ChoiceChip(label: Text(p.label), selected: _provider == p, onSelected: (_) => _pick(p)),
+                ChoiceChip(
+                  label: Text(p.label),
+                  selected: _provider == p,
+                  onSelected: (_) => _pick(p),
+                ),
             ],
           ),
           const SizedBox(height: 12),
@@ -208,7 +238,10 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
             keyboardType: TextInputType.emailAddress,
             autocorrect: false,
             autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(PhosphorIconsBold.at)),
+            decoration: const InputDecoration(
+              labelText: 'Email address',
+              prefixIcon: Icon(PhosphorIconsBold.at),
+            ),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -217,11 +250,15 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
             autocorrect: false,
             enableSuggestions: false,
             decoration: InputDecoration(
-              labelText: _provider == EmailProvider.other ? 'Password' : 'App password',
+              labelText: _provider == EmailProvider.other
+                  ? 'Password'
+                  : 'App password',
               prefixIcon: const Icon(PhosphorIconsBold.key),
               suffixIcon: IconButton(
                 onPressed: () => setState(() => _obscure = !_obscure),
-                icon: Icon(_obscure ? PhosphorIconsBold.eye : PhosphorIconsBold.eyeSlash),
+                icon: Icon(
+                  _obscure ? PhosphorIconsBold.eye : PhosphorIconsBold.eyeSlash,
+                ),
               ),
             ),
           ),
@@ -236,7 +273,9 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
               title: const Text('Server settings'),
               subtitle: Text(
                 '${_host.text.isEmpty ? 'not set' : _host.text}:${_port.text} · ${_ssl ? 'SSL' : 'STARTTLS'}',
-                style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                style: context.text.bodySmall?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
               childrenPadding: const EdgeInsets.only(bottom: 8),
               children: [
@@ -245,7 +284,10 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
                   autocorrect: false,
                   keyboardType: TextInputType.url,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(labelText: 'IMAP server', hintText: 'imap.example.com'),
+                  decoration: const InputDecoration(
+                    labelText: 'IMAP server',
+                    hintText: 'imap.example.com',
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -254,7 +296,9 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
                       child: TextField(
                         controller: _port,
                         keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
                         onChanged: (_) => setState(() {}),
                         decoration: const InputDecoration(labelText: 'Port'),
                       ),
@@ -288,13 +332,18 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
             selected: {_months},
             onSelectionChanged: (s) => setState(() => _months = s.first),
           ),
-          if (_result != null) ...[const SizedBox(height: 16), _ResultBanner(ok: _result!.$1, message: _result!.$2)],
+          if (_result != null) ...[
+            const SizedBox(height: 16),
+            _ResultBanner(ok: _result!.$1, message: _result!.$2),
+          ],
           const SizedBox(height: 20),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
                   onPressed: _busy ? null : _test,
                   icon: const Icon(PhosphorIconsBold.plugsConnected, size: 18),
                   label: const Text('Test'),
@@ -304,10 +353,15 @@ class _EmailConnectScreenState extends ConsumerState<EmailConnectScreen> {
               Expanded(
                 flex: 2,
                 child: FilledButton(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
                   onPressed: _busy ? null : _connect,
                   child: _busy
-                      ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.4))
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2.4),
+                        )
                       : const Text('Connect & import'),
                 ),
               ),
@@ -329,11 +383,20 @@ class _ResultBanner extends StatelessWidget {
     final color = ok ? Palette.mint : Palette.coral;
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(ok ? PhosphorIconsFill.checkCircle : PhosphorIconsFill.warningCircle, color: color, size: 20),
+          Icon(
+            ok
+                ? PhosphorIconsFill.checkCircle
+                : PhosphorIconsFill.warningCircle,
+            color: color,
+            size: 20,
+          ),
           const SizedBox(width: 10),
           Expanded(child: Text(message, style: context.text.bodyMedium)),
         ],
@@ -407,7 +470,11 @@ class _HowTo extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(PhosphorIconsBold.info, size: 18, color: Palette.violet),
+              const Icon(
+                PhosphorIconsBold.info,
+                size: 18,
+                color: Palette.violet,
+              ),
               const SizedBox(width: 8),
               Expanded(child: Text(title, style: context.text.titleSmall)),
             ],
@@ -423,20 +490,33 @@ class _HowTo extends StatelessWidget {
                     width: 20,
                     height: 20,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: Palette.violet.withValues(alpha: 0.16), shape: BoxShape.circle),
+                    decoration: BoxDecoration(
+                      color: Palette.violet.withValues(alpha: 0.16),
+                      shape: BoxShape.circle,
+                    ),
                     child: Text(
                       '${i + 1}',
-                      style: context.text.labelSmall?.copyWith(color: Palette.violet, fontWeight: FontWeight.w700),
+                      style: context.text.labelSmall?.copyWith(
+                        color: Palette.violet,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Expanded(child: SelectableText(s, style: context.text.bodyMedium)),
+                  Expanded(
+                    child: SelectableText(s, style: context.text.bodyMedium),
+                  ),
                 ],
               ),
             ),
           if (note != null) ...[
             const SizedBox(height: 4),
-            Text(note, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+            Text(
+              note,
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+            ),
           ],
         ],
       ),

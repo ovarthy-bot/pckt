@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
@@ -21,7 +21,8 @@ class BudgetsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final month = ref.watch(selectedMonthProvider);
     final budgets = ref.watch(budgetsProvider).value ?? const <Budget>[];
-    final progress = ref.watch(budgetProgressProvider).value ?? const <BudgetProgress>[];
+    final progress =
+        ref.watch(budgetProgressProvider).value ?? const <BudgetProgress>[];
     final cats = ref.watch(categoriesProvider).value ?? const <Category>[];
     final alertsOn = ref.watch(budgetAlertsProvider);
 
@@ -37,7 +38,12 @@ class BudgetsScreen extends ConsumerWidget {
       return (pb?.ratio ?? 0).compareTo(pa?.ratio ?? 0);
     });
     final budgeted = catBudgets.map((b) => b.categoryId).toSet();
-    final available = cats.where((c) => !c.isIncome && !budgeted.contains(c.id) && c.name != 'Transfers').toList();
+    final available = cats
+        .where(
+          (c) =>
+              !c.isIncome && !budgeted.contains(c.id) && c.name != 'Transfers',
+        )
+        .toList();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Budgets')),
@@ -48,7 +54,9 @@ class BudgetsScreen extends ConsumerWidget {
             padding: const EdgeInsets.only(left: 4, bottom: 8),
             child: Text(
               'Limits repeat every month. Showing ${monthLabel(month)}; transfers between your accounts don\'t count.',
-              style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ),
           const SectionHeader('Monthly budget'),
@@ -59,7 +67,12 @@ class BudgetsScreen extends ConsumerWidget {
                 children: [
                   const Icon(PhosphorIconsFill.target, color: Palette.violet),
                   const SizedBox(width: 12),
-                  Expanded(child: Text('Set an overall monthly budget', style: context.text.titleSmall)),
+                  Expanded(
+                    child: Text(
+                      'Set an overall monthly budget',
+                      style: context.text.titleSmall,
+                    ),
+                  ),
                   const Icon(PhosphorIconsBold.plus, size: 18),
                 ],
               ),
@@ -73,12 +86,18 @@ class BudgetsScreen extends ConsumerWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Palette.violet.withValues(alpha: context.isDark ? 0.18 : 0.14),
+                  color: Palette.violet.withValues(
+                    alpha: context.isDark ? 0.18 : 0.14,
+                  ),
                   borderRadius: BorderRadius.circular(15),
                 ),
-                child: const Icon(PhosphorIconsFill.target, color: Palette.violet),
+                child: const Icon(
+                  PhosphorIconsFill.target,
+                  color: Palette.violet,
+                ),
               ),
-              onTap: () => showBudgetEditor(context, ref, existing: overallBudget),
+              onTap: () =>
+                  showBudgetEditor(context, ref, existing: overallBudget),
             ),
           const SizedBox(height: 20),
           SectionHeader(
@@ -88,10 +107,14 @@ class BudgetsScreen extends ConsumerWidget {
           ),
           if (catBudgets.isEmpty)
             AppCard(
-              onTap: available.isEmpty ? null : () => _pickCategory(context, ref, available),
+              onTap: available.isEmpty
+                  ? null
+                  : () => _pickCategory(context, ref, available),
               child: Text(
                 'Cap a category like Food or Shopping to see how close you are each month.',
-                style: context.text.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),
+                style: context.text.bodyMedium?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             )
           else
@@ -104,7 +127,12 @@ class BudgetsScreen extends ConsumerWidget {
                     budget: b,
                     progress: progressById[b.id],
                     leading: CategoryBadge(category: c),
-                    onTap: () => showBudgetEditor(context, ref, category: c, existing: b),
+                    onTap: () => showBudgetEditor(
+                      context,
+                      ref,
+                      category: c,
+                      existing: b,
+                    ),
                   ),
                 ),
           const SizedBox(height: 20),
@@ -113,10 +141,13 @@ class BudgetsScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
             child: SwitchListTile(
               value: alertsOn,
-              onChanged: (v) => ref.read(budgetAlertsProvider.notifier).setEnabled(v),
+              onChanged: (v) =>
+                  ref.read(budgetAlertsProvider.notifier).setEnabled(v),
               secondary: const Icon(PhosphorIconsRegular.bellRinging),
               title: const Text('Budget alerts'),
-              subtitle: const Text('Notify me at 80% and when a budget is exceeded'),
+              subtitle: const Text(
+                'Notify me at 80% and when a budget is exceeded',
+              ),
             ),
           ),
         ],
@@ -124,7 +155,11 @@ class BudgetsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _pickCategory(BuildContext context, WidgetRef ref, List<Category> available) async {
+  Future<void> _pickCategory(
+    BuildContext context,
+    WidgetRef ref,
+    List<Category> available,
+  ) async {
     final c = await showModalBottomSheet<Category>(
       context: context,
       isScrollControlled: true,
@@ -151,7 +186,9 @@ class BudgetsScreen extends ConsumerWidget {
         ),
       ),
     );
-    if (c != null && context.mounted) await showBudgetEditor(context, ref, category: c);
+    if (c != null && context.mounted) {
+      await showBudgetEditor(context, ref, category: c);
+    }
   }
 }
 
@@ -190,17 +227,27 @@ class _BudgetTile extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(child: Text(title, style: context.text.titleSmall)),
+                      Expanded(
+                        child: Text(title, style: context.text.titleSmall),
+                      ),
                       if (stale)
-                        InfoPill(icon: PhosphorIconsBold.pause, label: 'Set in ${budget.currency}')
+                        InfoPill(
+                          icon: PhosphorIconsBold.pause,
+                          label: 'Set in ${budget.currency}',
+                        )
                       else if (!budget.active)
-                        const InfoPill(icon: PhosphorIconsBold.pause, label: 'Paused')
+                        const InfoPill(
+                          icon: PhosphorIconsBold.pause,
+                          label: 'Paused',
+                        )
                       else
                         Text(
                           '${money(p?.spentMinor ?? 0)} / ${money(budget.amountMinor)}',
                           style: context.text.labelLarge?.copyWith(
                             fontFeatures: const [FontFeature.tabularFigures()],
-                            color: p == null || p.level == BudgetLevel.ok ? null : budgetColor(p),
+                            color: p == null || p.level == BudgetLevel.ok
+                                ? null
+                                : budgetColor(p),
                           ),
                         ),
                     ],
@@ -212,7 +259,9 @@ class _BudgetTile extends StatelessWidget {
                     Text(
                       paceLabel(p),
                       style: context.text.bodySmall?.copyWith(
-                        color: p.remainingMinor < 0 ? Palette.coral : context.colors.onSurfaceVariant,
+                        color: p.remainingMinor < 0
+                            ? Palette.coral
+                            : context.colors.onSurfaceVariant,
                       ),
                     ),
                   ] else
@@ -221,7 +270,9 @@ class _BudgetTile extends StatelessWidget {
                           ? '${money(budget.amountMinor, currency: budget.currency)} a month · tap to set it in '
                                 '${Currencies.home}'
                           : '${money(budget.amountMinor)} a month',
-                      style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                      style: context.text.bodySmall?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
                 ],
               ),
@@ -235,13 +286,17 @@ class _BudgetTile extends StatelessWidget {
 
 /// Bottom sheet to create/edit/remove the overall budget ([category] null)
 /// or a category limit.
-Future<void> showBudgetEditor(BuildContext context, WidgetRef ref, {Category? category, Budget? existing}) =>
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _BudgetEditor(category: category, existing: existing),
-    );
+Future<void> showBudgetEditor(
+  BuildContext context,
+  WidgetRef ref, {
+  Category? category,
+  Budget? existing,
+}) => showModalBottomSheet(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => _BudgetEditor(category: category, existing: existing),
+);
 
 class _BudgetEditor extends ConsumerStatefulWidget {
   const _BudgetEditor({this.category, this.existing});
@@ -275,13 +330,22 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
     final totals = <int>[];
     for (var i = 1; i <= 3; i++) {
       final m = DateTime(month.year, month.month - i);
-      final inMonth = trend.where((v) => v.txn.occurredAt.year == m.year && v.txn.occurredAt.month == m.month);
+      final inMonth = trend.where(
+        (v) =>
+            v.txn.occurredAt.year == m.year &&
+            v.txn.occurredAt.month == m.month,
+      );
       if (inMonth.isEmpty) continue;
       final stats = MonthStats(inMonth.toList(), m);
       totals.add(
         widget.category == null
             ? stats.spent
-            : stats.categories.firstWhereOrNull((c) => c.category?.id == widget.category!.id)?.amount ?? 0,
+            : stats.categories
+                      .firstWhereOrNull(
+                        (c) => c.category?.id == widget.category!.id,
+                      )
+                      ?.amount ??
+                  0,
       );
     }
     if (totals.isEmpty) return null;
@@ -303,7 +367,12 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
     if (minor == null || minor <= 0) return;
     await ref
         .read(databaseProvider)
-        .setBudget(categoryId: widget.category?.id, amountMinor: minor, active: _active, currency: _currency);
+        .setBudget(
+          categoryId: widget.category?.id,
+          amountMinor: minor,
+          active: _active,
+          currency: _currency,
+        );
     if (_active && ref.read(budgetAlertsProvider)) {
       await ref.read(notificationsProvider).requestPermission();
     }
@@ -321,7 +390,9 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
             ? const [1000000, 2500000, 5000000, 7500000]
             : const [200000, 500000, 1000000, 1500000]),
     }.toList();
-    final title = widget.category == null ? 'Monthly budget' : '${widget.category!.name} limit';
+    final title = widget.category == null
+        ? 'Monthly budget'
+        : '${widget.category!.name} limit';
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -339,14 +410,21 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
               ],
             ),
             const SizedBox(height: 12),
-            AmountField(controller: _amount, autofocus: widget.existing == null, presets: presets, currency: _currency),
+            AmountField(
+              controller: _amount,
+              autofocus: widget.existing == null,
+              presets: presets,
+              currency: _currency,
+            ),
             if (avg != null)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(
                   'You spent about ${moneyCompact(avg)} a month recently.',
                   textAlign: TextAlign.center,
-                  style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                  style: context.text.bodySmall?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
               ),
             if (widget.existing != null) ...[
@@ -363,7 +441,11 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
             ListenableBuilder(
               listenable: _amount,
               builder: (_, _) => FilledButton(
-                onPressed: (parseAmountInput(_amount.text, currency: _currency) ?? 0) > 0 ? _save : null,
+                onPressed:
+                    (parseAmountInput(_amount.text, currency: _currency) ?? 0) >
+                        0
+                    ? _save
+                    : null,
                 child: const Text('Save'),
               ),
             ),
@@ -372,7 +454,9 @@ class _BudgetEditorState extends ConsumerState<_BudgetEditor> {
               TextButton.icon(
                 style: TextButton.styleFrom(foregroundColor: Palette.coral),
                 onPressed: () async {
-                  await ref.read(databaseProvider).deleteBudget(widget.existing!.id);
+                  await ref
+                      .read(databaseProvider)
+                      .deleteBudget(widget.existing!.id);
                   if (context.mounted) Navigator.pop(context);
                 },
                 icon: const Icon(PhosphorIconsRegular.trash),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/icons.dart';
@@ -59,8 +59,12 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
     final saved = ref.read(llmConfigProvider);
     setState(() {
       _preset = p;
-      _baseUrl.text = saved.presetId == p.id && saved.baseUrl.isNotEmpty ? saved.baseUrl : p.baseUrl;
-      _model.text = saved.presetId == p.id ? saved.model : (p.suggestedModels.firstOrNull ?? '');
+      _baseUrl.text = saved.presetId == p.id && saved.baseUrl.isNotEmpty
+          ? saved.baseUrl
+          : p.baseUrl;
+      _model.text = saved.presetId == p.id
+          ? saved.model
+          : (p.suggestedModels.firstOrNull ?? '');
       _models = [];
       _modelsError = null;
       _testResult = null;
@@ -86,7 +90,9 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
       if (!mounted) return;
       setState(() {
         _models = list;
-        if (list.isEmpty) _modelsError = 'The provider returned no models — type one in.';
+        if (list.isEmpty) {
+          _modelsError = 'The provider returned no models — type one in.';
+        }
       });
     } on LlmException catch (e) {
       if (mounted) setState(() => _modelsError = e.userMessage);
@@ -106,7 +112,10 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
     });
     final sw = Stopwatch()..start();
     try {
-      final res = await _client().chat(messages: const [UserMessage('Reply with just: OK')], maxTokens: 64);
+      final res = await _client().chat(
+        messages: const [UserMessage('Reply with just: OK')],
+        maxTokens: 64,
+      );
       final reply = res.text.trim();
       if (mounted) {
         setState(
@@ -138,7 +147,13 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
     setState(() => _saving = true);
     final notifier = ref.read(llmConfigProvider.notifier);
     await notifier.save(
-      ref.read(llmConfigProvider).copyWith(presetId: _preset.id, baseUrl: _baseUrl.text.trim(), model: model),
+      ref
+          .read(llmConfigProvider)
+          .copyWith(
+            presetId: _preset.id,
+            baseUrl: _baseUrl.text.trim(),
+            model: model,
+          ),
       apiKey: key,
     );
     if (!mounted) return;
@@ -146,7 +161,8 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
     _snack('Saved — ${_preset.label} · $model');
   }
 
-  void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+  void _snack(String m) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
   bool get _insecureRemote {
     final uri = Uri.tryParse(_baseUrl.text.trim());
@@ -200,7 +216,12 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
           ),
           if (_preset.hint != null) ...[
             const SizedBox(height: 10),
-            Text(_preset.hint!, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+            Text(
+              _preset.hint!,
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+            ),
           ],
           const SizedBox(height: 20),
           if (_preset.kind == LlmProviderKind.onDevice)
@@ -212,7 +233,10 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
                 controller: _baseUrl,
                 keyboardType: TextInputType.url,
                 autocorrect: false,
-                decoration: const InputDecoration(labelText: 'Base URL', hintText: 'https://…/v1'),
+                decoration: const InputDecoration(
+                  labelText: 'Base URL',
+                  hintText: 'https://…/v1',
+                ),
                 onChanged: (_) => setState(() {}),
               ),
               if (_insecureRemote)
@@ -220,7 +244,9 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
                     'Plain http:// to a public address sends your key and data unencrypted.',
-                    style: context.text.bodySmall?.copyWith(color: Palette.amber),
+                    style: context.text.bodySmall?.copyWith(
+                      color: Palette.amber,
+                    ),
                   ),
                 ),
               const SizedBox(height: 12),
@@ -231,11 +257,18 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
               autocorrect: false,
               enableSuggestions: false,
               decoration: InputDecoration(
-                labelText: _preset.keyRequired ? 'API key' : 'API key (optional)',
+                labelText: _preset.keyRequired
+                    ? 'API key'
+                    : 'API key (optional)',
                 helperText: 'Stored in the Android keystore, never in backups or the database.',
                 suffixIcon: IconButton(
                   onPressed: () => setState(() => _obscure = !_obscure),
-                  icon: Icon(_obscure ? PhosphorIconsBold.eye : PhosphorIconsBold.eyeSlash, size: 20),
+                  icon: Icon(
+                    _obscure
+                        ? PhosphorIconsBold.eye
+                        : PhosphorIconsBold.eyeSlash,
+                    size: 20,
+                  ),
                 ),
               ),
             ),
@@ -253,7 +286,10 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
                     ? 'Type a model id, or load the list from the provider'
                     : '${_models.length} models available — type to filter',
                 errorText: _modelsError,
-                dropdownMenuEntries: [for (final m in options) DropdownMenuEntry(value: m, label: m)],
+                dropdownMenuEntries: [
+                  for (final m in options)
+                    DropdownMenuEntry(value: m, label: m),
+                ],
                 onSelected: (m) => setState(() => _testResult = null),
               ),
             ),
@@ -264,8 +300,15 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _loadingModels ? null : _fetchModels,
                     icon: _loadingModels
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(PhosphorIconsBold.arrowsClockwise, size: 18),
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(
+                            PhosphorIconsBold.arrowsClockwise,
+                            size: 18,
+                          ),
                     label: const Text('Load models'),
                   ),
                 ),
@@ -274,8 +317,15 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _testing ? null : _test,
                     icon: _testing
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                        : const Icon(PhosphorIconsBold.plugsConnected, size: 18),
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(
+                            PhosphorIconsBold.plugsConnected,
+                            size: 18,
+                          ),
                     label: const Text('Test'),
                   ),
                 ),
@@ -287,25 +337,36 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
                 child: Row(
                   children: [
                     Icon(
-                      _testResult!.$1 ? PhosphorIconsBold.checkCircle : PhosphorIconsFill.warningCircle,
+                      _testResult!.$1
+                          ? PhosphorIconsBold.checkCircle
+                          : PhosphorIconsFill.warningCircle,
                       size: 18,
                       color: _testResult!.$1 ? Palette.mint : Palette.coral,
                     ),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(_testResult!.$2, style: context.text.bodySmall)),
+                    Expanded(
+                      child: Text(
+                        _testResult!.$2,
+                        style: context.text.bodySmall,
+                      ),
+                    ),
                   ],
                 ),
               ),
             const SizedBox(height: 14),
             FilledButton(
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
               onPressed: _saving ? null : _save,
               child: Text(connected ? 'Save changes' : 'Save & connect'),
             ),
           ],
           const SizedBox(height: 24),
           SectionHeader(
-            config.presetId == 'ondevice' ? 'AI features — processed on this phone' : 'Privacy — what may be sent',
+            config.presetId == 'ondevice'
+                ? 'AI features — processed on this phone'
+                : 'Privacy — what may be sent',
           ),
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -313,7 +374,8 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
               children: [
                 SwitchListTile(
                   value: config.aiCategorise,
-                  onChanged: (v) => cfg.change((c) => c.copyWith(aiCategorise: v)),
+                  onChanged: (v) =>
+                      cfg.change((c) => c.copyWith(aiCategorise: v)),
                   secondary: const Icon(PhosphorIconsRegular.tag),
                   title: const Text('AI categorisation'),
                   subtitle: Text(
@@ -327,7 +389,8 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
                 ),
                 SwitchListTile(
                   value: config.aiReadUnparsed,
-                  onChanged: (v) => cfg.change((c) => c.copyWith(aiReadUnparsed: v)),
+                  onChanged: (v) =>
+                      cfg.change((c) => c.copyWith(aiReadUnparsed: v)),
                   secondary: const Icon(PhosphorIconsRegular.chatText),
                   title: const Text('AI reading of unreadable messages'),
                   subtitle: Text(
@@ -358,7 +421,9 @@ class _LlmSettingsScreenState extends ConsumerState<LlmSettingsScreen> {
             child: Text(
               'Nothing is sent until a provider is saved and a switch is on. Requests go straight from this phone '
               'to the provider you chose — Pckt has no server.',
-              style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ),
           if (connected) ...[

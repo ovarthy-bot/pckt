@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/category_icons.dart';
@@ -22,7 +22,12 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   /// Reorders within the visible kind ([to] is already adjusted for the
   /// removed item) and writes back a full ordering
   /// that keeps the other kind's rows in their slots.
-  Future<void> _reorder(List<Category> all, List<Category> shown, int from, int to) async {
+  Future<void> _reorder(
+    List<Category> all,
+    List<Category> shown,
+    int from,
+    int to,
+  ) async {
     final moved = [...shown];
     moved.insert(to, moved.removeAt(from));
     final shownIds = {for (final c in shown) c.id};
@@ -65,7 +70,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
             child: Text(
               'Drag to reorder. The order is used in pickers.',
-              style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
           ),
           Expanded(
@@ -80,7 +87,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   key: ValueKey(c.id),
                   leading: CategoryBadge(category: c, size: 40),
                   title: Text(c.name),
-                  subtitle: AppDatabase.isProtected(c) ? const Text('Built-in') : null,
+                  subtitle: AppDatabase.isProtected(c)
+                      ? const Text('Built-in')
+                      : null,
                   onTap: () => showCategoryEditor(context, category: c),
                   trailing: ReorderableDragStartListener(
                     index: i,
@@ -99,21 +108,29 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   }
 }
 
-Future<void> showCategoryEditor(BuildContext context, {Category? category, bool income = false}) =>
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.85,
-        maxChildSize: 0.95,
-        builder: (_, scroll) => _CategoryEditor(category: category, income: income, scroll: scroll),
-      ),
-    );
+Future<void> showCategoryEditor(
+  BuildContext context, {
+  Category? category,
+  bool income = false,
+}) => showModalBottomSheet(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => DraggableScrollableSheet(
+    expand: false,
+    initialChildSize: 0.85,
+    maxChildSize: 0.95,
+    builder: (_, scroll) =>
+        _CategoryEditor(category: category, income: income, scroll: scroll),
+  ),
+);
 
 class _CategoryEditor extends ConsumerStatefulWidget {
-  const _CategoryEditor({this.category, required this.income, required this.scroll});
+  const _CategoryEditor({
+    this.category,
+    required this.income,
+    required this.scroll,
+  });
   final Category? category;
   final bool income;
   final ScrollController scroll;
@@ -125,10 +142,12 @@ class _CategoryEditor extends ConsumerStatefulWidget {
 class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
   late final _name = TextEditingController(text: widget.category?.name ?? '');
   late var _icon = widget.category?.icon ?? 'other';
-  late var _color = widget.category?.color ?? Palette.categories.first.toARGB32();
+  late var _color =
+      widget.category?.color ?? Palette.categories.first.toARGB32();
   late var _income = widget.category?.isIncome ?? widget.income;
 
-  bool get _protected => widget.category != null && AppDatabase.isProtected(widget.category!);
+  bool get _protected =>
+      widget.category != null && AppDatabase.isProtected(widget.category!);
 
   @override
   void dispose() {
@@ -141,15 +160,24 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
     if (name.isEmpty) return;
     final db = ref.read(databaseProvider);
     final c = widget.category;
-    final clash = (await db.allCategories()).any((o) => o.id != c?.id && o.name.toLowerCase() == name.toLowerCase());
+    final clash = (await db.allCategories()).any(
+      (o) => o.id != c?.id && o.name.toLowerCase() == name.toLowerCase(),
+    );
     if (clash) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('A category called $name already exists')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('A category called $name already exists')),
+        );
       }
       return;
     }
     if (c == null) {
-      await db.addCategory(name: name, icon: _icon, color: _color, isIncome: _income);
+      await db.addCategory(
+        name: name,
+        icon: _icon,
+        color: _color,
+        isIncome: _income,
+      );
     } else {
       await db.updateCategory(
         c.id,
@@ -168,12 +196,24 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
     final count = await db.countTxnsInCategory(c.id);
     final all = await db.allCategories();
     final targets = all.where((o) => o.id != c.id).toList()
-      ..sort((a, b) => (a.isIncome == c.isIncome ? 0 : 1).compareTo(b.isIncome == c.isIncome ? 0 : 1));
-    final fallback = targets.firstWhere((o) => (o.seedName ?? o.name) == 'Other', orElse: () => targets.first);
+      ..sort(
+        (a, b) => (a.isIncome == c.isIncome ? 0 : 1).compareTo(
+          b.isIncome == c.isIncome ? 0 : 1,
+        ),
+      );
+    final fallback = targets.firstWhere(
+      (o) => (o.seedName ?? o.name) == 'Other',
+      orElse: () => targets.first,
+    );
     if (!mounted) return;
     final moveTo = await showDialog<int>(
       context: context,
-      builder: (_) => _MoveToDialog(category: c, count: count, targets: targets, initial: fallback.id),
+      builder: (_) => _MoveToDialog(
+        category: c,
+        count: count,
+        targets: targets,
+        initial: fallback.id,
+      ),
     );
     if (moveTo == null) return;
     await db.deleteCategory(c.id, moveTo: moveTo);
@@ -183,7 +223,14 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
   @override
   Widget build(BuildContext context) {
     final c = widget.category;
-    final preview = Category(id: -1, name: _name.text, icon: _icon, color: _color, isIncome: _income, sortOrder: 0);
+    final preview = Category(
+      id: -1,
+      name: _name.text,
+      icon: _icon,
+      color: _color,
+      isIncome: _income,
+      sortOrder: 0,
+    );
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: ListView(
@@ -220,7 +267,10 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
           const SizedBox(height: 16),
           Text('Colour', style: context.text.labelLarge),
           const SizedBox(height: 8),
-          ColorSwatchPicker(selected: _color, onSelected: (v) => setState(() => _color = v)),
+          ColorSwatchPicker(
+            selected: _color,
+            onSelected: (v) => setState(() => _color = v),
+          ),
           const SizedBox(height: 16),
           Text('Icon', style: context.text.labelLarge),
           const SizedBox(height: 8),
@@ -242,19 +292,29 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
                       color: _icon == e.key
                           ? Color(_color).withValues(alpha: 0.16)
                           : context.colors.surfaceContainerHigh,
-                      border: Border.all(color: _icon == e.key ? Color(_color) : Colors.transparent, width: 1.5),
+                      border: Border.all(
+                        color: _icon == e.key
+                            ? Color(_color)
+                            : Colors.transparent,
+                        width: 1.5,
+                      ),
                     ),
                     child: Icon(
                       e.value,
                       size: 22,
-                      color: _icon == e.key ? Color(_color) : context.colors.onSurfaceVariant,
+                      color: _icon == e.key
+                          ? Color(_color)
+                          : context.colors.onSurfaceVariant,
                     ),
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 20),
-          FilledButton(onPressed: _name.text.trim().isEmpty ? null : _save, child: const Text('Save')),
+          FilledButton(
+            onPressed: _name.text.trim().isEmpty ? null : _save,
+            child: const Text('Save'),
+          ),
           if (c != null && !_protected) ...[
             const SizedBox(height: 8),
             TextButton.icon(
@@ -270,7 +330,9 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
               child: Text(
                 '${c!.name} is built in, so it can\'t be renamed or deleted.',
                 textAlign: TextAlign.center,
-                style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                style: context.text.bodySmall?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ),
         ],
@@ -280,7 +342,12 @@ class _CategoryEditorState extends ConsumerState<_CategoryEditor> {
 }
 
 class _MoveToDialog extends StatefulWidget {
-  const _MoveToDialog({required this.category, required this.count, required this.targets, required this.initial});
+  const _MoveToDialog({
+    required this.category,
+    required this.count,
+    required this.targets,
+    required this.initial,
+  });
   final Category category;
   final int count;
   final List<Category> targets;
@@ -317,7 +384,9 @@ class _MoveToDialogState extends State<_MoveToDialog> {
                   children: [
                     CategoryBadge(category: c, size: 26),
                     const SizedBox(width: 10),
-                    Flexible(child: Text(c.name, overflow: TextOverflow.ellipsis)),
+                    Flexible(
+                      child: Text(c.name, overflow: TextOverflow.ellipsis),
+                    ),
                   ],
                 ),
               ),
@@ -327,7 +396,10 @@ class _MoveToDialogState extends State<_MoveToDialog> {
       ],
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
       TextButton(
         style: TextButton.styleFrom(foregroundColor: Palette.coral),
         onPressed: () => Navigator.pop(context, _target),

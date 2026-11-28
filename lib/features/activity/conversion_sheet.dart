@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -13,12 +13,13 @@ import '../../ui/widgets.dart';
 /// amount from the card statement, or an exchange rate to work it out.
 /// Pckt has no backend and fetches no rates; this is the only way a foreign
 /// amount without a stated equivalent joins the home-currency totals.
-Future<void> showConversionSheet(BuildContext context, Transaction txn) => showModalBottomSheet(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  builder: (_) => _ConversionSheet(txn: txn),
-);
+Future<void> showConversionSheet(BuildContext context, Transaction txn) =>
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _ConversionSheet(txn: txn),
+    );
 
 class _ConversionSheet extends ConsumerStatefulWidget {
   const _ConversionSheet({required this.txn});
@@ -54,15 +55,23 @@ class _ConversionSheetState extends ConsumerState<_ConversionSheet> {
   }
 
   Future<void> _save({bool clear = false}) async {
-    final minor = clear ? null : parseAmountInput(_amount.text, currency: _home);
+    final minor = clear
+        ? null
+        : parseAmountInput(_amount.text, currency: _home);
     if (!clear && (minor == null || minor <= 0)) return;
-    await ref.read(databaseProvider).setConversion(_t.id, minor: minor, currency: _home);
+    await ref
+        .read(databaseProvider)
+        .setConversion(_t.id, minor: minor, currency: _home);
     if (mounted) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    final original = money(_t.amountMinor, currency: _t.currency, forceDecimals: true);
+    final original = money(
+      _t.amountMinor,
+      currency: _t.currency,
+      forceDecimals: true,
+    );
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -75,15 +84,21 @@ class _ConversionSheetState extends ConsumerState<_ConversionSheet> {
             Text(
               'Enter what your bank charged (it\'s on the statement), or the rate you got. '
               'Pckt works offline and never looks rates up.',
-              style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 12),
             AmountField(controller: _amount, autofocus: true, currency: _home),
             const SizedBox(height: 12),
             TextField(
               controller: _rate,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,6}'))],
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,6}')),
+              ],
               onChanged: _applyRate,
               decoration: InputDecoration(
                 labelText: 'Or exchange rate',
@@ -96,13 +111,19 @@ class _ConversionSheetState extends ConsumerState<_ConversionSheet> {
             ListenableBuilder(
               listenable: _amount,
               builder: (_, _) => FilledButton(
-                onPressed: (parseAmountInput(_amount.text, currency: _home) ?? 0) > 0 ? _save : null,
+                onPressed:
+                    (parseAmountInput(_amount.text, currency: _home) ?? 0) > 0
+                    ? _save
+                    : null,
                 child: const Text('Count it in totals'),
               ),
             ),
             if (_t.convertedCurrency == _home) ...[
               const SizedBox(height: 8),
-              TextButton(onPressed: () => _save(clear: true), child: Text('Remove the $_home amount')),
+              TextButton(
+                onPressed: () => _save(clear: true),
+                child: Text('Remove the $_home amount'),
+              ),
             ],
           ],
         ),

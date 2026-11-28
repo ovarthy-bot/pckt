@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Just enough Markdown for chat answers: paragraphs, `-`/`*`/`1.` lists,
 /// `#` headings (rendered bold), **bold**, *italic* and `code`.
@@ -11,7 +11,9 @@ class ChatMarkdown extends StatelessWidget {
   static final _bullet = RegExp(r'^\s*[-*•]\s+(.*)$');
   static final _numbered = RegExp(r'^\s*(\d+)[.)]\s+(.*)$');
   static final _heading = RegExp(r'^\s*#{1,6}\s+(.*)$');
-  static final _inline = RegExp(r'\*\*(.+?)\*\*|__(.+?)__|`([^`]+)`|(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?!\w)');
+  static final _inline = RegExp(
+    r'\*\*(.+?)\*\*|__(.+?)__|`([^`]+)`|(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?!\w)',
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +23,9 @@ class ChatMarkdown extends StatelessWidget {
 
     void flush() {
       if (para.isEmpty) return;
-      blocks.add(Text.rich(TextSpan(children: spans(para.join(' '), base)), style: base));
+      blocks.add(
+        Text.rich(TextSpan(children: spans(para.join(' '), base)), style: base),
+      );
       para.clear();
     }
 
@@ -30,7 +34,9 @@ class ChatMarkdown extends StatelessWidget {
         flush();
         continue;
       }
-      final b = _bullet.firstMatch(line), n = _numbered.firstMatch(line), h = _heading.firstMatch(line);
+      final b = _bullet.firstMatch(line),
+          n = _numbered.firstMatch(line),
+          h = _heading.firstMatch(line);
       if (b != null || n != null) {
         flush();
         final marker = b != null ? '•' : '${n!.group(1)}.';
@@ -43,7 +49,10 @@ class ChatMarkdown extends StatelessWidget {
               children: [
                 SizedBox(width: 20, child: Text(marker, style: base)),
                 Expanded(
-                  child: Text.rich(TextSpan(children: spans(body, base)), style: base),
+                  child: Text.rich(
+                    TextSpan(children: spans(body, base)),
+                    style: base,
+                  ),
                 ),
               ],
             ),
@@ -92,7 +101,10 @@ class ChatMarkdown extends StatelessWidget {
         out.add(
           TextSpan(
             text: m.group(3),
-            style: TextStyle(fontFamily: 'monospace', backgroundColor: base.color?.withValues(alpha: 0.08)),
+            style: TextStyle(
+              fontFamily: 'monospace',
+              backgroundColor: base.color?.withValues(alpha: 0.08),
+            ),
           ),
         );
       } else {

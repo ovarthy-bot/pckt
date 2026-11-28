@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:go_router/go_router.dart';
@@ -36,37 +36,65 @@ final _routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/welcome', builder: (_, _) => const OnboardingScreen()),
       GoRoute(
         path: '/messages',
-        builder: (_, s) =>
-            MessagesScreen(source: s.uri.queryParameters['source'] == 'email' ? SourceKind.email : SourceKind.sms),
+        builder: (_, s) => MessagesScreen(
+          source: s.uri.queryParameters['source'] == 'email'
+              ? SourceKind.email
+              : SourceKind.sms,
+        ),
       ),
-      GoRoute(path: '/email/connect', builder: (_, _) => const EmailConnectScreen()),
+      GoRoute(
+        path: '/email/connect',
+        builder: (_, _) => const EmailConnectScreen(),
+      ),
       GoRoute(path: '/llm', builder: (_, _) => const LlmSettingsScreen()),
       GoRoute(path: '/budgets', builder: (_, _) => const BudgetsScreen()),
       GoRoute(path: '/recurring', builder: (_, _) => const RecurringScreen()),
-      GoRoute(path: '/settings/accounts', builder: (_, _) => const AccountsScreen()),
-      GoRoute(path: '/settings/categories', builder: (_, _) => const CategoriesScreen()),
+      GoRoute(
+        path: '/settings/accounts',
+        builder: (_, _) => const AccountsScreen(),
+      ),
+      GoRoute(
+        path: '/settings/categories',
+        builder: (_, _) => const CategoriesScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => HomeShell(shell: shell),
         branches: [
           StatefulShellBranch(
-            routes: [GoRoute(path: '/', builder: (_, _) => const DashboardScreen())],
+            routes: [
+              GoRoute(path: '/', builder: (_, _) => const DashboardScreen()),
+            ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: '/activity',
-                builder: (_, s) => ActivityScreen(initialFilter: s.uri.queryParameters['filter']),
+                builder: (_, s) => ActivityScreen(
+                  initialFilter: s.uri.queryParameters['filter'],
+                ),
               ),
             ],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/insights', builder: (_, _) => const InsightsScreen())],
+            routes: [
+              GoRoute(
+                path: '/insights',
+                builder: (_, _) => const InsightsScreen(),
+              ),
+            ],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/ask', builder: (_, _) => const AssistantScreen())],
+            routes: [
+              GoRoute(path: '/ask', builder: (_, _) => const AssistantScreen()),
+            ],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen())],
+            routes: [
+              GoRoute(
+                path: '/settings',
+                builder: (_, _) => const SettingsScreen(),
+              ),
+            ],
           ),
         ],
       ),
@@ -95,7 +123,8 @@ class PcktApp extends ConsumerWidget {
       themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(_routerProvider),
       // Optional app lock over every route (off by default).
-      builder: (context, child) => AppLockGate(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) =>
+          AppLockGate(child: child ?? const SizedBox.shrink()),
     );
   }
 }

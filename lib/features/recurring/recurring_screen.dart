@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
@@ -15,7 +15,10 @@ final recurringProvider = StreamProvider<List<RecurringPayment>>((ref) {
   final today = DateTime(now.year, now.month, now.day);
   return ref
       .watch(databaseProvider)
-      .watchTxns(from: DateTime(today.year - 1, today.month, today.day), to: today.add(const Duration(days: 1)))
+      .watchTxns(
+        from: DateTime(today.year - 1, today.month, today.day),
+        to: today.add(const Duration(days: 1)),
+      )
       .map((txns) => detectRecurring(txns, today: today));
 });
 
@@ -88,7 +91,9 @@ class _TotalCard extends StatelessWidget {
       children: [
         Text(
           'Recurring, per month',
-          style: context.text.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.75)),
+          style: context.text.bodyMedium?.copyWith(
+            color: Colors.white.withValues(alpha: 0.75),
+          ),
         ),
         const SizedBox(height: 6),
         Text(
@@ -101,7 +106,9 @@ class _TotalCard extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           '$count payment${count == 1 ? '' : 's'} · ${money(monthlyMinor * 12)} a year',
-          style: context.text.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.75)),
+          style: context.text.bodySmall?.copyWith(
+            color: Colors.white.withValues(alpha: 0.75),
+          ),
         ),
       ],
     ),
@@ -119,7 +126,9 @@ class _RecurringTile extends StatelessWidget {
     final overdue = r.isOverdue(today);
     return AppCard(
       padding: const EdgeInsets.all(16),
-      onTap: r.payments.isEmpty ? null : () => showTransactionSheet(context, r.payments.last.txn.id),
+      onTap: r.payments.isEmpty
+          ? null
+          : () => showTransactionSheet(context, r.payments.last.txn.id),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -131,10 +140,17 @@ class _RecurringTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.titleMedium),
+                    Text(
+                      r.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.titleMedium,
+                    ),
                     Text(
                       '${cadenceLabel(r.cadence)} · ${r.count} payments',
-                      style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                      style: context.text.bodySmall?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -152,7 +168,9 @@ class _RecurringTile extends StatelessWidget {
                   if (r.cadence != 'monthly')
                     Text(
                       '≈ ${money(r.monthlyCostMinor.round())}/mo',
-                      style: context.text.labelSmall?.copyWith(color: context.colors.onSurfaceVariant),
+                      style: context.text.labelSmall?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
                 ],
               ),
@@ -163,10 +181,15 @@ class _RecurringTile extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              InfoPill(icon: PhosphorIconsBold.checkCircle, label: 'Last paid ${dayLabel(r.last)}'),
+              InfoPill(
+                icon: PhosphorIconsBold.checkCircle,
+                label: 'Last paid ${dayLabel(r.last)}',
+              ),
               InfoPill(
                 icon: PhosphorIconsBold.calendarBlank,
-                label: overdue ? 'Expected ${dayLabel(r.next)}' : 'Next ${_nextLabel(r.next)}',
+                label: overdue
+                    ? 'Expected ${dayLabel(r.next)}'
+                    : 'Next ${_nextLabel(r.next)}',
                 color: overdue ? Palette.amber : Palette.violet,
               ),
             ],
@@ -177,7 +200,11 @@ class _RecurringTile extends StatelessWidget {
   }
 
   String _nextLabel(DateTime next) {
-    final d = DateTime(next.year, next.month, next.day).difference(DateTime(today.year, today.month, today.day)).inDays;
+    final d = DateTime(
+      next.year,
+      next.month,
+      next.day,
+    ).difference(DateTime(today.year, today.month, today.day)).inDays;
     if (d == 0) return 'today';
     if (d == 1) return 'tomorrow';
     if (d < 7) return 'in $d days';

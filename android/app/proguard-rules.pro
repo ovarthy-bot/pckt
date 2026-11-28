@@ -20,5 +20,17 @@
 # Our MethodChannel handlers (SMS, device profile, FLAG_SECURE).
 -keep class com.pckt.pckt.** { *; }
 
+# shared_preferences_android (2.5.0+) calls its Kotlin registrar and suspend
+# methods from Dart through package:jni (jnigen), which looks up classes and
+# method descriptors by exact JVM signature (including Kotlin's Continuation,
+# coroutine intrinsics, Result, Unit, and DefaultConstructorMarker).
+-keep class io.flutter.plugins.sharedpreferences.** { *; }
+-keep interface kotlin.coroutines.Continuation { *; }
+-keep class kotlin.coroutines.intrinsics.** { *; }
+-keep class kotlin.Result { *; }
+-keep class kotlin.Result$Failure { *; }
+-keep class kotlin.Unit { *; }
+-keep class kotlin.jvm.internal.DefaultConstructorMarker
+
 # SQLCipher, SQLite and LiteRT-LM are native libraries loaded through Dart FFI
 # (no JNI classes to keep); enough_mail and drift are pure Dart.

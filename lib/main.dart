@@ -1,7 +1,8 @@
 import 'dart:io';
 
-import 'package:background_downloader/background_downloader.dart' show FileDownloader;
-import 'package:flutter/material.dart';
+import 'package:background_downloader/background_downloader.dart'
+    show FileDownloader;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_edge_ai/flutter_edge_ai.dart';
 import 'package:flutter_edge_ai_litertlm/flutter_edge_ai_litertlm.dart';
@@ -20,7 +21,12 @@ Future<void> main() async {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final prefs = await SharedPreferences.getInstance();
   await _initOnDeviceAi();
-  runApp(ProviderScope(overrides: [prefsProvider.overrideWithValue(prefs)], child: const PcktApp()));
+  runApp(
+    ProviderScope(
+      overrides: [prefsProvider.overrideWithValue(prefs)],
+      child: const PcktApp(),
+    ),
+  );
 }
 
 /// Registers the LiteRT-LM engine for on-device Gemma. A failure only

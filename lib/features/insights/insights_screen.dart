@@ -1,5 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -25,24 +25,46 @@ class InsightsScreen extends ConsumerWidget {
     final trend = ref.watch(trendTxnsProvider).value ?? const <TxnView>[];
     final ctrl = ref.read(selectedMonthProvider.notifier);
 
-    final months = [for (var i = 5; i >= 0; i--) DateTime(month.year, month.month - i)];
+    final months = [
+      for (var i = 5; i >= 0; i--) DateTime(month.year, month.month - i),
+    ];
     final byMonth = {
       for (final m in months)
         m: MonthStats(
-          trend.where((v) => v.txn.occurredAt.year == m.year && v.txn.occurredAt.month == m.month).toList(),
+          trend
+              .where(
+                (v) =>
+                    v.txn.occurredAt.year == m.year &&
+                    v.txn.occurredAt.month == m.month,
+              )
+              .toList(),
           m,
         ),
     };
     final cur = byMonth[month]!;
     final prev = byMonth[months[4]]!;
-    final change = prev.spent == 0 ? null : (cur.spent - prev.spent) / prev.spent;
+    final change = prev.spent == 0
+        ? null
+        : (cur.spent - prev.spent) / prev.spent;
     final monthTxns = trend
-        .where((v) => v.txn.occurredAt.year == month.year && v.txn.occurredAt.month == month.month)
+        .where(
+          (v) =>
+              v.txn.occurredAt.year == month.year &&
+              v.txn.occurredAt.month == month.month,
+        )
         .toList();
     final merchants = topMerchants(monthTxns);
     final biggest = monthTxns
-        .where((v) => v.txn.direction == TxnDirection.debit && !v.txn.isTransfer && v.txn.homeMinor != null)
-        .fold<TxnView?>(null, (b, v) => b == null || v.txn.homeMinor! > b.txn.homeMinor! ? v : b);
+        .where(
+          (v) =>
+              v.txn.direction == TxnDirection.debit &&
+              !v.txn.isTransfer &&
+              v.txn.homeMinor != null,
+        )
+        .fold<TxnView?>(
+          null,
+          (b, v) => b == null || v.txn.homeMinor! > b.txn.homeMinor! ? v : b,
+        );
 
     return Scaffold(
       body: SafeArea(
@@ -53,11 +75,18 @@ class InsightsScreen extends ConsumerWidget {
             Row(
               children: [
                 const SizedBox(width: 4),
-                Expanded(child: Text('Insights', style: context.text.headlineSmall)),
-                IconButton(onPressed: () => ctrl.shift(-1), icon: const Icon(PhosphorIconsBold.caretLeft, size: 20)),
+                Expanded(
+                  child: Text('Insights', style: context.text.headlineSmall),
+                ),
+                IconButton(
+                  onPressed: () => ctrl.shift(-1),
+                  icon: const Icon(PhosphorIconsBold.caretLeft, size: 20),
+                ),
                 Text(monthShort(month), style: context.text.titleMedium),
                 IconButton(
-                  onPressed: month == monthStart(DateTime.now()) ? null : () => ctrl.shift(1),
+                  onPressed: month == monthStart(DateTime.now())
+                      ? null
+                      : () => ctrl.shift(1),
                   icon: const Icon(PhosphorIconsBold.caretRight, size: 20),
                 ),
               ],
@@ -74,7 +103,9 @@ class InsightsScreen extends ConsumerWidget {
                 _StatTile(
                   icon: PhosphorIconsFill.trendDown,
                   label: 'vs last month',
-                  value: change == null ? '—' : '${change >= 0 ? '+' : '−'}${(change.abs() * 100).round()}%',
+                  value: change == null
+                      ? '—'
+                      : '${change >= 0 ? '+' : '−'}${(change.abs() * 100).round()}%',
                   tint: change == null
                       ? null
                       : change > 0
@@ -95,7 +126,9 @@ class InsightsScreen extends ConsumerWidget {
                 _StatTile(
                   icon: PhosphorIconsFill.receipt,
                   label: 'Biggest spend',
-                  value: biggest == null ? '—' : moneyCompact(biggest.txn.homeMinor!),
+                  value: biggest == null
+                      ? '—'
+                      : moneyCompact(biggest.txn.homeMinor!),
                 ),
               ],
             ),
@@ -106,7 +139,9 @@ class InsightsScreen extends ConsumerWidget {
                   child: _LinkTile(
                     icon: PhosphorIconsFill.target,
                     title: 'Budgets',
-                    subtitle: _budgetSummary(ref.watch(budgetProgressProvider).value),
+                    subtitle: _budgetSummary(
+                      ref.watch(budgetProgressProvider).value,
+                    ),
                     onTap: () => context.push('/budgets'),
                   ),
                 ),
@@ -151,18 +186,27 @@ class InsightsScreen extends ConsumerWidget {
               const SizedBox(height: 20),
               const SectionHeader('Top merchants'),
               AppCard(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 child: Column(
                   children: [
                     for (final m in merchants)
                       ListTile(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                        ),
                         leading: CategoryBadge(category: m.category, size: 40),
                         title: Text(m.name, style: context.text.titleSmall),
-                        subtitle: Text('${m.count} payment${m.count == 1 ? '' : 's'}'),
+                        subtitle: Text(
+                          '${m.count} payment${m.count == 1 ? '' : 's'}',
+                        ),
                         trailing: Text(
                           money(m.amount),
-                          style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                          style: context.text.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                   ],
@@ -187,7 +231,12 @@ String _budgetSummary(List<BudgetProgress>? progress) {
 }
 
 class _LinkTile extends StatelessWidget {
-  const _LinkTile({required this.icon, required this.title, required this.subtitle, required this.onTap});
+  const _LinkTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
   final IconData icon;
   final String title;
   final String subtitle;
@@ -205,24 +254,40 @@ class _LinkTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: context.text.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              Text(
+                title,
+                style: context.text.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               Text(
                 subtitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                style: context.text.bodySmall?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
               ),
             ],
           ),
         ),
-        Icon(PhosphorIconsBold.caretRight, size: 14, color: context.colors.onSurfaceVariant),
+        Icon(
+          PhosphorIconsBold.caretRight,
+          size: 14,
+          color: context.colors.onSurfaceVariant,
+        ),
       ],
     ),
   );
 }
 
 class _StatTile extends StatelessWidget {
-  const _StatTile({required this.icon, required this.label, required this.value, this.tint});
+  const _StatTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.tint,
+  });
   final IconData icon;
   final String label;
   final String value;
@@ -240,9 +305,16 @@ class _StatTile extends StatelessWidget {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: context.text.titleLarge?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+          style: context.text.titleLarge?.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
         ),
-        Text(label, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+        Text(
+          label,
+          style: context.text.bodySmall?.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
       ],
     ),
   );
@@ -259,7 +331,10 @@ class _LegendDot extends StatelessWidget {
       Container(
         width: 10,
         height: 10,
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(3),
+        ),
       ),
       const SizedBox(width: 6),
       Text(label, style: context.text.labelMedium),
@@ -274,7 +349,10 @@ class _TrendChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final maxV = stats.values.fold<int>(1, (m, s) => [m, s.spent, s.income].reduce((a, b) => a > b ? a : b));
+    final maxV = stats.values.fold<int>(
+      1,
+      (m, s) => [m, s.spent, s.income].reduce((a, b) => a > b ? a : b),
+    );
     final grid = context.colors.outlineVariant;
     return BarChart(
       BarChartData(
@@ -284,7 +362,8 @@ class _TrendChart extends StatelessWidget {
         gridData: FlGridData(
           drawVerticalLine: false,
           horizontalInterval: maxV / 3,
-          getDrawingHorizontalLine: (_) => FlLine(color: grid, strokeWidth: 1, dashArray: [4, 4]),
+          getDrawingHorizontalLine: (_) =>
+              FlLine(color: grid, strokeWidth: 1, dashArray: [4, 4]),
         ),
         titlesData: FlTitlesData(
           topTitles: const AxisTitles(),
@@ -298,7 +377,9 @@ class _TrendChart extends StatelessWidget {
                   ? const SizedBox.shrink()
                   : Text(
                       moneyCompact(v.round()),
-                      style: context.text.labelSmall?.copyWith(color: context.colors.onSurfaceVariant),
+                      style: context.text.labelSmall?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
             ),
           ),
@@ -309,7 +390,9 @@ class _TrendChart extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   monthShort(months[v.toInt()]),
-                  style: context.text.labelSmall?.copyWith(color: context.colors.onSurfaceVariant),
+                  style: context.text.labelSmall?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -335,13 +418,17 @@ class _TrendChart extends StatelessWidget {
                   toY: stats[m]!.spent.toDouble(),
                   width: 10,
                   color: Palette.violet,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(4),
+                  ),
                 ),
                 BarChartRodData(
                   toY: stats[m]!.income.toDouble(),
                   width: 10,
                   color: Palette.mint,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(4),
+                  ),
                 ),
               ],
             ),

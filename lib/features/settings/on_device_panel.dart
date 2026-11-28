@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/format.dart';
@@ -12,8 +12,9 @@ import '../../llm/on_device/on_device_client.dart';
 import '../../llm/on_device/on_device_models.dart';
 import '../../ui/widgets.dart';
 
-String _size(int bytes) =>
-    bytes >= 1 << 30 ? '${(bytes / (1 << 30)).toStringAsFixed(1)} GB' : '${(bytes / (1 << 20)).round()} MB';
+String _size(int bytes) => bytes >= 1 << 30
+    ? '${(bytes / (1 << 30)).toStringAsFixed(1)} GB'
+    : '${(bytes / (1 << 20)).round()} MB';
 
 /// "On this phone" provider: shows what the phone can run, recommends a
 /// Gemma model, and downloads / switches / deletes model files.
@@ -33,11 +34,15 @@ class OnDeviceModelPanel extends ConsumerWidget {
     final profile = s.profile;
     final rec = s.recommendation;
     if (profile == null || rec == null) {
-      return AppCard(child: Text(s.error ?? 'On-device models need an Android phone.'));
+      return AppCard(
+        child: Text(s.error ?? 'On-device models need an Android phone.'),
+      );
     }
     final active = ref.watch(llmConfigProvider);
     final activeId = active.presetId == 'ondevice' ? active.model : null;
-    final visible = rec.options.where((o) => o.fit != ModelFit.wrongChip).toList();
+    final visible = rec.options
+        .where((o) => o.fit != ModelFit.wrongChip)
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -53,7 +58,11 @@ class OnDeviceModelPanel extends ConsumerWidget {
               children: [
                 const Padding(
                   padding: EdgeInsets.only(top: 2),
-                  child: Icon(PhosphorIconsFill.sparkle, size: 14, color: Palette.violet),
+                  child: Icon(
+                    PhosphorIconsFill.sparkle,
+                    size: 14,
+                    color: Palette.violet,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(child: Text(n, style: context.text.bodySmall)),
@@ -63,7 +72,10 @@ class OnDeviceModelPanel extends ConsumerWidget {
         if (s.error != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text(s.error!, style: context.text.bodySmall?.copyWith(color: Palette.coral)),
+            child: Text(
+              s.error!,
+              style: context.text.bodySmall?.copyWith(color: Palette.coral),
+            ),
           ),
         const SizedBox(height: 12),
         const SectionHeader('Models'),
@@ -89,14 +101,20 @@ class OnDeviceModelPanel extends ConsumerWidget {
           child: Text(
             'Models download once from Hugging Face over Wi-Fi (it keeps going in the background, with a '
             'notification), then everything runs offline.',
-            style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+            style: context.text.bodySmall?.copyWith(
+              color: context.colors.onSurfaceVariant,
+            ),
           ),
         ),
       ],
     );
   }
 
-  Future<void> _confirmDownload(BuildContext context, OnDeviceModels ctrl, OnDeviceModel m) async {
+  Future<void> _confirmDownload(
+    BuildContext context,
+    OnDeviceModels ctrl,
+    OnDeviceModel m,
+  ) async {
     final metered = await ctrl.isOnMobileData();
     if (!context.mounted) return;
     final ok = await showDialog<bool>(
@@ -112,30 +130,52 @@ class OnDeviceModelPanel extends ConsumerWidget {
                     'After this, ${m.name} runs entirely on your phone.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(metered ? 'Use mobile data' : 'Download')),
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(metered ? 'Use mobile data' : 'Download'),
+          ),
         ],
       ),
     );
     if (ok == true) await ctrl.download(m, allowMobileData: metered);
   }
 
-  Future<void> _confirmDelete(BuildContext context, OnDeviceModels ctrl, OnDeviceModel m) async {
+  Future<void> _confirmDelete(
+    BuildContext context,
+    OnDeviceModels ctrl,
+    OnDeviceModel m,
+  ) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         title: Text('Delete ${m.name}?'),
-        content: Text('Frees ${_size(m.sizeBytes)}. You can download it again later.'),
+        content: Text(
+          'Frees ${_size(m.sizeBytes)}. You can download it again later.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
     if (ok == true) await ctrl.delete(m);
   }
 
-  Future<void> _askToken(BuildContext context, OnDeviceModels ctrl, OnDeviceModel m) async {
+  Future<void> _askToken(
+    BuildContext context,
+    OnDeviceModels ctrl,
+    OnDeviceModel m,
+  ) async {
     final field = TextEditingController();
     final token = await showDialog<String>(
       context: context,
@@ -159,8 +199,14 @@ class OnDeviceModelPanel extends ConsumerWidget {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(c, field.text), child: const Text('Save')),
+          TextButton(
+            onPressed: () => Navigator.pop(c),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, field.text),
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
@@ -184,8 +230,17 @@ class _DeviceCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(value, style: context.text.titleSmall, overflow: TextOverflow.ellipsis),
-                Text(label, style: context.text.labelSmall?.copyWith(color: context.colors.onSurfaceVariant)),
+                Text(
+                  value,
+                  style: context.text.titleSmall,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  label,
+                  style: context.text.labelSmall?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
               ],
             ),
           ),
@@ -197,19 +252,38 @@ class _DeviceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${p.manufacturer} ${p.model}'.trim(), style: context.text.titleMedium),
+          Text(
+            '${p.manufacturer} ${p.model}'.trim(),
+            style: context.text.titleMedium,
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
-              fact(PhosphorIconsRegular.cpu, 'chip', p.chipLabel.isEmpty ? 'Unknown' : p.chipLabel),
-              fact(PhosphorIconsRegular.memory, 'RAM', '${p.ramGb.toStringAsFixed(1)} GB'),
+              fact(
+                PhosphorIconsRegular.cpu,
+                'chip',
+                p.chipLabel.isEmpty ? 'Unknown' : p.chipLabel,
+              ),
+              fact(
+                PhosphorIconsRegular.memory,
+                'RAM',
+                '${p.ramGb.toStringAsFixed(1)} GB',
+              ),
             ],
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              fact(PhosphorIconsRegular.hardDrives, 'free storage', '${p.freeStorageGb.toStringAsFixed(1)} GB'),
-              fact(PhosphorIconsRegular.lightning, 'GPU compute', p.hasOpenCl ? 'Available' : 'Not found'),
+              fact(
+                PhosphorIconsRegular.hardDrives,
+                'free storage',
+                '${p.freeStorageGb.toStringAsFixed(1)} GB',
+              ),
+              fact(
+                PhosphorIconsRegular.lightning,
+                'GPU compute',
+                p.hasOpenCl ? 'Available' : 'Not found',
+              ),
             ],
           ),
         ],
@@ -266,11 +340,14 @@ class _ModelCardState extends ConsumerState<_ModelCard> {
       final res = await OnDeviceClient(model: widget.option.model).chat(
         system: 'You are a concise assistant.',
         messages: [
-          UserMessage('A payment of ${money(25000)} went to Swiggy. Which spending category is that? One word.'),
+          UserMessage(
+            'A payment of ${money(25000)} went to Swiggy. Which spending category is that? One word.',
+          ),
         ],
         maxTokens: 64,
       );
-      _testResult = '“${res.text}” · ${(watch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s';
+      _testResult =
+          '“${res.text}” · ${(watch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s';
     } on LlmException catch (e) {
       _testResult = e.userMessage;
     } catch (e) {
@@ -290,11 +367,14 @@ class _ModelCardState extends ConsumerState<_ModelCard> {
       ModelFit.tooLarge => ('Too large', Palette.coral),
       ModelFit.noStorage => ('Not enough space', Palette.coral),
       ModelFit.needsNpuBuild => ('NPU build only', Palette.neutral),
-      ModelFit.wrongChip || ModelFit.unsupported => ('Unsupported', Palette.neutral),
+      ModelFit.wrongChip ||
+      ModelFit.unsupported => ('Unsupported', Palette.neutral),
     };
     return AppCard(
       padding: const EdgeInsets.all(16),
-      color: widget.active ? Palette.mint.withValues(alpha: context.isDark ? 0.10 : 0.08) : null,
+      color: widget.active
+          ? Palette.mint.withValues(alpha: context.isDark ? 0.10 : 0.08)
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -302,9 +382,17 @@ class _ModelCardState extends ConsumerState<_ModelCard> {
             children: [
               Expanded(child: Text(m.name, style: context.text.titleMedium)),
               if (widget.active)
-                const InfoPill(icon: PhosphorIconsBold.checkCircle, label: 'In use', color: Palette.mint)
+                const InfoPill(
+                  icon: PhosphorIconsBold.checkCircle,
+                  label: 'In use',
+                  color: Palette.mint,
+                )
               else
-                InfoPill(icon: PhosphorIconsBold.cpu, label: badge, color: color),
+                InfoPill(
+                  icon: PhosphorIconsBold.cpu,
+                  label: badge,
+                  color: color,
+                ),
             ],
           ),
           const SizedBox(height: 4),
@@ -314,28 +402,58 @@ class _ModelCardState extends ConsumerState<_ModelCard> {
             spacing: 6,
             runSpacing: 6,
             children: [
-              InfoPill(icon: PhosphorIconsBold.cloudArrowDown, label: _size(m.sizeBytes)),
-              InfoPill(icon: PhosphorIconsBold.memory, label: '${m.minRamGb.toStringAsFixed(1)}+ GB RAM'),
-              if (m.supportsTools) const InfoPill(icon: PhosphorIconsBold.wrench, label: 'Ask tab'),
-              if (m.gated) const InfoPill(icon: PhosphorIconsBold.key, label: 'Licence + token'),
+              InfoPill(
+                icon: PhosphorIconsBold.cloudArrowDown,
+                label: _size(m.sizeBytes),
+              ),
+              InfoPill(
+                icon: PhosphorIconsBold.memory,
+                label: '${m.minRamGb.toStringAsFixed(1)}+ GB RAM',
+              ),
+              if (m.supportsTools)
+                const InfoPill(
+                  icon: PhosphorIconsBold.wrench,
+                  label: 'Ask tab',
+                ),
+              if (m.gated)
+                const InfoPill(
+                  icon: PhosphorIconsBold.key,
+                  label: 'Licence + token',
+                ),
             ],
           ),
           if (!o.selectable && !widget.installed)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(o.reason, style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant)),
+              child: Text(
+                o.reason,
+                style: context.text.bodySmall?.copyWith(
+                  color: context.colors.onSurfaceVariant,
+                ),
+              ),
             ),
           if (widget.downloading) ...[
             const SizedBox(height: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(value: widget.progress / 100, minHeight: 6),
+              child: LinearProgressIndicator(
+                value: widget.progress / 100,
+                minHeight: 6,
+              ),
             ),
             const SizedBox(height: 6),
             Row(
               children: [
-                Expanded(child: Text('Downloading… ${widget.progress}%', style: context.text.bodySmall)),
-                TextButton(onPressed: widget.onCancel, child: const Text('Cancel')),
+                Expanded(
+                  child: Text(
+                    'Downloading… ${widget.progress}%',
+                    style: context.text.bodySmall,
+                  ),
+                ),
+                TextButton(
+                  onPressed: widget.onCancel,
+                  child: const Text('Cancel'),
+                ),
               ],
             ),
           ] else ...[
@@ -359,7 +477,9 @@ class _ModelCardState extends ConsumerState<_ModelCard> {
           if (!widget.active)
             Expanded(
               child: FilledButton(
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(42)),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(42),
+                ),
                 onPressed: widget.onUse,
                 child: const Text('Use this model'),
               ),
@@ -369,7 +489,11 @@ class _ModelCardState extends ConsumerState<_ModelCard> {
             child: OutlinedButton.icon(
               onPressed: _testing ? null : _test,
               icon: _testing
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : const Icon(PhosphorIconsBold.play, size: 16),
               label: Text(_testing ? 'Thinking…' : 'Test'),
             ),

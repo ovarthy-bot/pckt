@@ -59,6 +59,7 @@ dependencies:
   sqlite3: ^3.5.2 # SQLCipher build, selected under hooks.user_defines below
   path: ^1.9.1
   local_auth: ^3.0.2
+  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

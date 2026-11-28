@@ -1,25 +1,33 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/currency.dart';
 import '../core/theme/icons.dart';
 import 'widgets.dart';
 
 /// Searchable list of [supportedCurrencies]; resolves to the picked code.
-Future<String?> showCurrencyPicker(BuildContext context, {String? selected, String title = 'Currency'}) =>
-    showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.7,
-        maxChildSize: 0.95,
-        builder: (_, scroll) => _CurrencyList(scroll: scroll, selected: selected, title: title),
-      ),
-    );
+Future<String?> showCurrencyPicker(
+  BuildContext context, {
+  String? selected,
+  String title = 'Currency',
+}) => showModalBottomSheet<String>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => DraggableScrollableSheet(
+    expand: false,
+    initialChildSize: 0.7,
+    maxChildSize: 0.95,
+    builder: (_, scroll) =>
+        _CurrencyList(scroll: scroll, selected: selected, title: title),
+  ),
+);
 
 class _CurrencyList extends StatefulWidget {
-  const _CurrencyList({required this.scroll, required this.selected, required this.title});
+  const _CurrencyList({
+    required this.scroll,
+    required this.selected,
+    required this.title,
+  });
   final ScrollController scroll;
   final String? selected;
   final String title;
@@ -35,7 +43,12 @@ class _CurrencyListState extends State<_CurrencyList> {
   Widget build(BuildContext context) {
     final q = _query.toLowerCase();
     final list = supportedCurrencies
-        .where((c) => q.isEmpty || c.code.toLowerCase().contains(q) || c.name.toLowerCase().contains(q))
+        .where(
+          (c) =>
+              q.isEmpty ||
+              c.code.toLowerCase().contains(q) ||
+              c.name.toLowerCase().contains(q),
+        )
         .toList();
     return ListView(
       controller: widget.scroll,
@@ -63,13 +76,17 @@ class _CurrencyListState extends State<_CurrencyList> {
                 child: Text(
                   // The bare sign, as the currency's own users write it.
                   currencySymbol(c.code, home: c.code),
-                  style: context.text.titleMedium?.copyWith(color: context.colors.primary),
+                  style: context.text.titleMedium?.copyWith(
+                    color: context.colors.primary,
+                  ),
                 ),
               ),
             ),
             title: Text(c.name),
             subtitle: Text(c.code),
-            trailing: c.code == widget.selected ? const Icon(PhosphorIconsBold.check) : null,
+            trailing: c.code == widget.selected
+                ? const Icon(PhosphorIconsBold.check)
+                : null,
             onTap: () => Navigator.pop(context, c.code),
           ),
       ],

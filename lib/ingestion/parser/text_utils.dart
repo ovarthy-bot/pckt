@@ -3,7 +3,9 @@ String normalizeSpace(String s) => s.replaceAll(RegExp(r'[ \t\r\f\v]+'), ' ').re
 /// "1,23,456.7" → 12345670 (paise). [digits] is the currency's decimal
 /// places: 0 for JPY ("1,200" → 1200), 3 for KWD ("12.5" → 12500).
 int? parseMinor(String s, {int digits = 2}) {
-  final cleaned = s.replaceAll(',', '');
+  // Turkish / European: "4.086,80", "240,79" (comma is the decimal mark).
+  final decimalComma = RegExp(r'^(?:\d{1,3}(?:\.\d{3})+|\d+),\d{1,2}$').hasMatch(s);
+  final cleaned = decimalComma ? s.replaceAll('.', '').replaceAll(',', '.') : s.replaceAll(',', '');
   final v = double.tryParse(cleaned);
   if (v == null) return null;
   var per = 1;

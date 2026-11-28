@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/palette.dart';
 
@@ -48,7 +48,10 @@ class _MarkPainter extends CustomPainter {
       ..moveTo(stemX, bottom)
       ..lineTo(stemX, top)
       ..lineTo(bowlCx, top)
-      ..arcToPoint(const Offset(bowlCx, bowlBottom), radius: const Radius.circular(bowlR))
+      ..arcToPoint(
+        const Offset(bowlCx, bowlBottom),
+        radius: const Radius.circular(bowlR),
+      )
       ..lineTo(stemX, bowlBottom);
     canvas.drawPath(
       p,
@@ -59,7 +62,11 @@ class _MarkPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round
         ..color = Colors.white,
     );
-    canvas.drawCircle(const Offset(bowlCx, cy), coinR, Paint()..color = Palette.mint);
+    canvas.drawCircle(
+      const Offset(bowlCx, cy),
+      coinR,
+      Paint()..color = Palette.mint,
+    );
     canvas.restore();
   }
 

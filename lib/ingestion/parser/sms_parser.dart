@@ -53,6 +53,39 @@ class SmsParser implements MessageParser {
     r'e-?mandate (has been )?registered|si (has been )?registered)',
   );
 
+  // ---- Turkish banks (Yapı Kredi, Garanti, Akbank, ...) ------------------
+  // No `\b` here: Dart's `\b` is ASCII-only, so it misbehaves next to ş/ı/ö.
+
+  static final _otpTr = RegExp(
+    r'(dogrulama kodu|doğrulama kodu|sifreniz|şifreniz|sifresi|şifresi|onay kodu|tek kullanimlik|tek kullanımlık)',
+  );
+  static final _failedTr = RegExp(
+    r'(onaylanmamis|onaylanmamış|reddedil|yetersiz|basarisiz|başarısız|gerceklestirilemedi|gerçekleştirilemedi|'
+    r'iptal edilmis|iptal edilmiş)',
+  );
+  static final _debitTr = RegExp(
+    r'((islem|işlem|harcama|odeme|ödeme) (yapilmistir|yapılmıştır|gerceklestirilmistir|gerçekleştirilmiştir)|'
+    r'cekilmistir|çekilmiştir|tahsil edilmistir|tahsil edilmiştir|gonderilmistir|gönderilmiştir)',
+  );
+  static final _creditTr = RegExp(
+    r'(iade (yapilmistir|yapılmıştır|edilmistir|edilmiştir)|yatirilmistir|yatırılmıştır|hesabiniza gelen|hesabınıza gelen)',
+  );
+
+  /// "419.90 TL kartiniza iade edilmistir": the refunded amount, not the
+  /// original purchase printed earlier in the same message. Group 1 is the amount.
+  static final _refundAmountTr = RegExp('$amountPattern(?=\\s?(?:tl|try|usd|eur|gbp)\\s+(?:kartiniza\\s+|hesabiniza\\s+)?iade)');
+  static final _acctTr = RegExp(r'(\d{4})\s+ile\s+biten');
+  static final _partyTr = <RegExp>[
+    // "kartinizla [25.06.2026 saat 20:05'de,|28.07.2026 tarihinde] MERCHANT firmasinda / is yerinden"
+    RegExp(
+      r"kart[ıi]n[ıi]zla\s+(?:\d{2}\.\d{2}\.\d{4}\s+(?:saat\s+)?(?:\d{2}:\d{2}(?:'d[ae])?,?\s*)?(?:tarihinde\s+)?)?"
+      r'(.{2,40}?)\s+(?:firmas[ıi]nda|firmas[ıi]ndan|is\s?yerinden|iş\s?yerinden|isyerinde|işyerinde)',
+      caseSensitive: false,
+    ),
+    // Refund: "kartiniza IYZICO/STORYTEL.COM isyerinden 1.00 TL iade"
+    RegExp(r'kart[ıi]n[ıi]za\s+(.{2,40}?)\s+(?:is\s?yerinden|iş\s?yerinden|firmas[ıi]ndan)', caseSensitive: false),
+  ];
+
   // ---- extraction -------------------------------------------------------
 
   /// Group 1 is the currency marker, group 2 the amount.
@@ -128,14 +161,14 @@ class SmsParser implements MessageParser {
     final lower = text.toLowerCase();
 
     if (sender.isPhoneNumber) return const Ignored('Personal message');
-    if (_otp.hasMatch(lower)) return const Ignored('OTP');
+    if (_otp.hasMatch(lower) || _otpTr.hasMatch(lower)) return const Ignored('OTP');
 
-    final hasDebitVerb = _debitWords.hasMatch(lower);
-    final hasCreditVerb = _creditWords.hasMatch(lower);
+    final hasDebitVerb = _debitWords.hasMatch(lower) || _debitTr.hasMatch(lower);
+    final hasCreditVerb = _creditWords.hasMatch(lower) || _creditTr.hasMatch(lower);
     final hasAmount = _currencyAmount.hasMatch(lower) || _verbAmount.hasMatch(lower) || _amountCode.hasMatch(lower);
     final looksFinancial = hasAmount && (hasDebitVerb || hasCreditVerb);
 
-    if (_failed.hasMatch(lower)) return const Ignored('Failed / declined');
+    if (_failed.hasMatch(lower) || _failedTr.hasMatch(lower)) return const Ignored('Failed / declined');
     if (_future.hasMatch(lower)) return const Ignored('Reminder / scheduled');
     if (_request.hasMatch(lower)) return const Ignored('Payment request');
     if (_mandateSetup.hasMatch(lower)) return const Ignored('Mandate setup');
@@ -207,10 +240,16 @@ class SmsParser implements MessageParser {
       final currency = token != null
           ? currencyOfToken(token, home: home)
           : code != null
-          ? code.toUpperCase()
+          ? currencyOfToken(code, home: home)
           : home;
       final a = parseMinor(number, digits: currencyDigits(currency));
       return a != null && a > 0 ? (amount: a, currency: currency, start: m.start, end: m.end) : null;
+    }
+
+    final refund = _refundAmountTr.firstMatch(l);
+    if (refund != null) {
+      final r = read(refund, null, refund.group(1)!);
+      if (r != null) return r;
     }
 
     final v = _verbAmount.firstMatch(l);
@@ -250,6 +289,8 @@ class SmsParser implements MessageParser {
   }
 
   static TxnDirection? _direction(String l) {
+    if (_creditTr.hasMatch(l)) return TxnDirection.credit;
+    if (_debitTr.hasMatch(l)) return TxnDirection.debit;
     // Remove phrases that contain direction words but aren't directions.
     final cleaned = l
         .replaceAll(RegExp(r'credit card|debit card|credit limit|cr\.? card|card ending'), ' ')
@@ -281,6 +322,8 @@ class SmsParser implements MessageParser {
   }
 
   static String? _accountHint(String l) {
+    final tr = _acctTr.firstMatch(l);
+    if (tr != null) return tr.group(1);
     final m = _acct.firstMatch(l) ?? _acctXX.firstMatch(l);
     if (m == null) return null;
     final digits = m.group(1)!;
@@ -293,7 +336,9 @@ class SmsParser implements MessageParser {
     if (l.contains('imps')) return PaymentMode.imps;
     if (l.contains('neft')) return PaymentMode.neft;
     if (l.contains('rtgs')) return PaymentMode.rtgs;
-    if (RegExp(r'\bcard\b').hasMatch(l) || RegExp(r'\bpos\b').hasMatch(l)) return PaymentMode.card;
+    if (RegExp(r'\bcard\b').hasMatch(l) || RegExp(r'\bpos\b').hasMatch(l) || RegExp(r'\bkart').hasMatch(l)) {
+      return PaymentMode.card;
+    }
     if (RegExp(r'net ?banking|\binb\b').hasMatch(l)) return PaymentMode.netbanking;
     if (l.contains('wallet')) return PaymentMode.wallet;
     return PaymentMode.other;
@@ -313,6 +358,14 @@ class SmsParser implements MessageParser {
       return (cleanMerchant(name), vpa ?? name.trim(), p2a);
     }
 
+    for (final re in _partyTr) {
+      final m = re.firstMatch(text);
+      if (m == null) continue;
+      final raw = m.group(1)!.trim();
+      final cleaned = cleanMerchant(_stripGateway(raw));
+      if (cleaned != null) return (cleaned, raw, false);
+    }
+
     final patterns = dir == TxnDirection.debit ? _debitParty : _creditParty;
     for (final re in patterns) {
       for (final m in re.allMatches(text)) {
@@ -326,6 +379,15 @@ class SmsParser implements MessageParser {
     if (vpa != null) return (merchantFromVpa(vpa), vpa, remittance);
     return (null, null, remittance);
   }
+
+  /// "IYZICO *AMAZON.COM.T" → "AMAZON", "WL *STEAM PURCHASE" → "STEAM PURCHASE":
+  /// drops the payment-gateway prefix and domain tail Turkish banks print.
+  static String _stripGateway(String raw) => raw
+      .replaceFirst(
+        RegExp(r'^(?:iyzico|hepsipay|paycell|wl|param|craftgate|papara|sipay|paytr|ininal)\s*[*/]\s*', caseSensitive: false),
+        '',
+      )
+      .replaceFirst(RegExp(r'\.(?:com|co|net|org)\b.*$', caseSensitive: false), '');
 
   static final _businessWords = RegExp(
     r'(pvt|ltd|limited|llp|store|services|india|technologies|retail|foods|mart|enterprises|traders|corp|company|'

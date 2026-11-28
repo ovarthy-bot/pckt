@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -22,7 +22,9 @@ class EmailSourceCard extends ConsumerWidget {
     final account = sync.account;
 
     final status = !sync.enabled
-        ? (account == null ? 'Bank alerts & receipts from your inbox' : 'Paused · ${account.address}')
+        ? (account == null
+              ? 'Bank alerts & receipts from your inbox'
+              : 'Paused · ${account.address}')
         : sync.running
         ? 'Syncing ${account?.address ?? ''}…'
         : sync.lastSync == null
@@ -41,7 +43,10 @@ class EmailSourceCard extends ConsumerWidget {
                   color: Palette.amber.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(PhosphorIconsFill.envelopeSimple, color: Palette.amber),
+                child: const Icon(
+                  PhosphorIconsFill.envelopeSimple,
+                  color: Palette.amber,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -49,26 +54,40 @@ class EmailSourceCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      account == null || !sync.enabled ? 'Email' : 'Email · ${_providerName(account.provider)}',
+                      account == null || !sync.enabled
+                          ? 'Email'
+                          : 'Email · ${_providerName(account.provider)}',
                       style: context.text.titleMedium,
                     ),
                     Text(
                       status,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: context.text.bodySmall?.copyWith(color: context.colors.onSurfaceVariant),
+                      style: context.text.bodySmall?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
-              if (sync.enabled) Switch(value: true, onChanged: (_) => _confirmDisconnect(context, ref)),
+              if (sync.enabled)
+                Switch(
+                  value: true,
+                  onChanged: (_) => _confirmDisconnect(context, ref),
+                ),
             ],
           ),
           if (sync.error != null) ...[
             const SizedBox(height: 10),
-            Text(sync.error!, style: context.text.bodySmall?.copyWith(color: Palette.coral)),
+            Text(
+              sync.error!,
+              style: context.text.bodySmall?.copyWith(color: Palette.coral),
+            ),
           ],
-          if (sync.running) ...[const SizedBox(height: 12), const LinearProgressIndicator(minHeight: 3)],
+          if (sync.running) ...[
+            const SizedBox(height: 12),
+            const LinearProgressIndicator(minHeight: 3),
+          ],
           if (stats.isNotEmpty) ...[
             const SizedBox(height: 14),
             Wrap(
@@ -80,8 +99,14 @@ class EmailSourceCard extends ConsumerWidget {
                   label: '${stats[ParseStatus.parsed] ?? 0} parsed',
                   color: Palette.mint,
                 ),
-                InfoPill(icon: PhosphorIconsBold.gitMerge, label: '${stats[ParseStatus.merged] ?? 0} merged'),
-                InfoPill(icon: PhosphorIconsBold.eyeSlash, label: '${stats[ParseStatus.ignored] ?? 0} ignored'),
+                InfoPill(
+                  icon: PhosphorIconsBold.gitMerge,
+                  label: '${stats[ParseStatus.merged] ?? 0} merged',
+                ),
+                InfoPill(
+                  icon: PhosphorIconsBold.eyeSlash,
+                  label: '${stats[ParseStatus.ignored] ?? 0} ignored',
+                ),
                 if ((stats[ParseStatus.pendingLlm] ?? 0) > 0)
                   InfoPill(
                     icon: PhosphorIconsBold.question,
@@ -97,7 +122,9 @@ class EmailSourceCard extends ConsumerWidget {
               if (!sync.enabled)
                 Expanded(
                   child: FilledButton(
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(46),
+                    ),
                     onPressed: () => context.push('/email/connect'),
                     child: Text(account == null ? 'Connect' : 'Reconnect'),
                   ),
@@ -106,7 +133,10 @@ class EmailSourceCard extends ConsumerWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: sync.running ? null : ctrl.sync,
-                    icon: const Icon(PhosphorIconsBold.arrowsClockwise, size: 18),
+                    icon: const Icon(
+                      PhosphorIconsBold.arrowsClockwise,
+                      size: 18,
+                    ),
                     label: const Text('Sync now'),
                   ),
                 ),
@@ -114,7 +144,10 @@ class EmailSourceCard extends ConsumerWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => context.push('/messages?source=email'),
-                    icon: const Icon(PhosphorIconsBold.listMagnifyingGlass, size: 18),
+                    icon: const Icon(
+                      PhosphorIconsBold.listMagnifyingGlass,
+                      size: 18,
+                    ),
                     label: const Text('Inspect'),
                   ),
                 ),
@@ -126,7 +159,8 @@ class EmailSourceCard extends ConsumerWidget {
     );
   }
 
-  static String _providerName(EmailProvider p) => p == EmailProvider.gmailOAuth ? 'Gmail' : p.label;
+  static String _providerName(EmailProvider p) =>
+      p == EmailProvider.gmailOAuth ? 'Gmail' : p.label;
 
   Future<void> _confirmDisconnect(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(
@@ -138,8 +172,14 @@ class EmailSourceCard extends ConsumerWidget {
           'Transactions already imported stay.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Disconnect')),
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Disconnect'),
+          ),
         ],
       ),
     );

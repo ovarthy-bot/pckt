@@ -1,5 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/format.dart';
 import '../../core/theme/palette.dart';
@@ -23,13 +23,22 @@ class _CategoryDonutCardState extends State<CategoryDonutCard> {
   Widget build(BuildContext context) {
     final total = widget.stats.spent;
     final top = widget.stats.categories.take(5).toList();
-    final rest = widget.stats.categories.skip(5).fold<int>(0, (s, c) => s + c.amount);
+    final rest = widget.stats.categories
+        .skip(5)
+        .fold<int>(0, (s, c) => s + c.amount);
     final slices = [
       for (final c in top)
-        (c.category?.name ?? 'Uncategorised', c.amount, Color(c.category?.color ?? Palette.neutral.toARGB32()), c),
+        (
+          c.category?.name ?? 'Uncategorised',
+          c.amount,
+          Color(c.category?.color ?? Palette.neutral.toARGB32()),
+          c,
+        ),
       if (rest > 0) ('Everything else', rest, Palette.neutral, null),
     ];
-    final focus = _touched != null && _touched! < slices.length ? slices[_touched!] : null;
+    final focus = _touched != null && _touched! < slices.length
+        ? slices[_touched!]
+        : null;
 
     return AppCard(
       child: Column(
@@ -46,7 +55,9 @@ class _CategoryDonutCardState extends State<CategoryDonutCard> {
                     startDegreeOffset: -90,
                     pieTouchData: PieTouchData(
                       touchCallback: (event, resp) => setState(() {
-                        _touched = event.isInterestedForInteractions ? resp?.touchedSection?.touchedSectionIndex : null;
+                        _touched = event.isInterestedForInteractions
+                            ? resp?.touchedSection?.touchedSectionIndex
+                            : null;
                         if (_touched == -1) _touched = null;
                       }),
                     ),
@@ -57,7 +68,10 @@ class _CategoryDonutCardState extends State<CategoryDonutCard> {
                           color: s.$3,
                           radius: i == _touched ? 30 : 24,
                           showTitle: false,
-                          borderSide: BorderSide(color: context.colors.surfaceContainer, width: 0),
+                          borderSide: BorderSide(
+                            color: context.colors.surfaceContainer,
+                            width: 0,
+                          ),
                         ),
                     ],
                   ),
@@ -67,17 +81,23 @@ class _CategoryDonutCardState extends State<CategoryDonutCard> {
                   children: [
                     Text(
                       focus?.$1 ?? 'Total spent',
-                      style: context.text.labelMedium?.copyWith(color: context.colors.onSurfaceVariant),
+                      style: context.text.labelMedium?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       moneyCompact(focus?.$2 ?? total),
-                      style: context.text.titleLarge?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                      style: context.text.titleLarge?.copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                     if (focus != null && total > 0)
                       Text(
                         '${(focus.$2 * 100 / total).round()}%',
-                        style: context.text.labelSmall?.copyWith(color: context.colors.onSurfaceVariant),
+                        style: context.text.labelSmall?.copyWith(
+                          color: context.colors.onSurfaceVariant,
+                        ),
                       ),
                   ],
                 ),
@@ -91,7 +111,9 @@ class _CategoryDonutCardState extends State<CategoryDonutCard> {
               amount: s.$2,
               share: total == 0 ? 0 : s.$2 / total,
               color: s.$3,
-              badge: s.$4 == null ? null : CategoryBadge(category: s.$4!.category, size: 34),
+              badge: s.$4 == null
+                  ? null
+                  : CategoryBadge(category: s.$4!.category, size: 34),
             ),
         ],
       ),
@@ -100,7 +122,13 @@ class _CategoryDonutCardState extends State<CategoryDonutCard> {
 }
 
 class _LegendRow extends StatelessWidget {
-  const _LegendRow({required this.label, required this.amount, required this.share, required this.color, this.badge});
+  const _LegendRow({
+    required this.label,
+    required this.amount,
+    required this.share,
+    required this.color,
+    this.badge,
+  });
 
   final String label;
   final int amount;
@@ -117,7 +145,10 @@ class _LegendRow extends StatelessWidget {
             Container(
               width: 34,
               height: 34,
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
         const SizedBox(width: 12),
         Expanded(
@@ -127,7 +158,12 @@ class _LegendRow extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(label, style: context.text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                    child: Text(
+                      label,
+                      style: context.text.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                   Text(
                     money(amount),
@@ -158,7 +194,9 @@ class _LegendRow extends StatelessWidget {
                     child: Text(
                       '${(share * 100).round()}%',
                       textAlign: TextAlign.end,
-                      style: context.text.labelSmall?.copyWith(color: context.colors.onSurfaceVariant),
+                      style: context.text.labelSmall?.copyWith(
+                        color: context.colors.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],

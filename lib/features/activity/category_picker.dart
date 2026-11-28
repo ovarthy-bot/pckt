@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/database.dart';
@@ -8,7 +8,12 @@ import '../../ui/widgets.dart';
 /// Grid of category badges. Shows income or expense categories first
 /// depending on [income], with the other kind available below.
 class CategoryPicker extends ConsumerWidget {
-  const CategoryPicker({super.key, required this.selectedId, required this.income, required this.onSelected});
+  const CategoryPicker({
+    super.key,
+    required this.selectedId,
+    required this.income,
+    required this.onSelected,
+  });
 
   final int? selectedId;
   final bool income;
@@ -17,7 +22,9 @@ class CategoryPicker extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cats = ref.watch(categoriesProvider).value ?? const [];
-    final primary = cats.where((c) => c.isIncome == income || c.name == 'Transfers').toList();
+    final primary = cats
+        .where((c) => c.isIncome == income || c.name == 'Transfers')
+        .toList();
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -40,7 +47,10 @@ class CategoryPicker extends ConsumerWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               color: selected ? Color(c.color).withValues(alpha: 0.12) : null,
-              border: Border.all(color: selected ? Color(c.color) : Colors.transparent, width: 1.5),
+              border: Border.all(
+                color: selected ? Color(c.color) : Colors.transparent,
+                width: 1.5,
+              ),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

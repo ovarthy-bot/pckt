@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'palette.dart';
@@ -55,21 +55,36 @@ abstract final class AppTheme {
       outlineVariant: line,
     );
 
-    final base = brightness == Brightness.dark ? ThemeData.dark() : ThemeData.light();
-    final body = GoogleFonts.interTextTheme(base.textTheme);
-    final display = GoogleFonts.manropeTextTheme(base.textTheme);
-    final text = body
-        .copyWith(
-          displayLarge: display.displayLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1.5),
-          displayMedium: display.displayMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1.2),
-          displaySmall: display.displaySmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -1),
-          headlineMedium: display.headlineMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.6),
-          headlineSmall: display.headlineSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.4),
-          titleLarge: display.titleLarge?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.3),
-          titleMedium: body.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-          labelLarge: body.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-        )
-        .apply(bodyColor: onBg, displayColor: onBg);
+    final base = brightness == Brightness.dark
+        ? ThemeData.dark()
+        : ThemeData.light();
+    // google_fonts' *TextTheme helpers return flutter/material's TextTheme,
+    // which is a different type from material_ui's. TextStyle is shared
+    // (flutter/painting), so the fonts are applied style by style instead.
+    // Weights are set before the font so the matching font file is loaded.
+    final t = base.textTheme;
+    TextStyle? inter(TextStyle? s, [FontWeight? w]) =>
+        s == null ? null : GoogleFonts.inter(textStyle: s.copyWith(fontWeight: w));
+    TextStyle? manrope(TextStyle? s, FontWeight w, double spacing) => s == null
+        ? null
+        : GoogleFonts.manrope(textStyle: s.copyWith(fontWeight: w, letterSpacing: spacing));
+    final text = TextTheme(
+      displayLarge: manrope(t.displayLarge, FontWeight.w800, -1.5),
+      displayMedium: manrope(t.displayMedium, FontWeight.w800, -1.2),
+      displaySmall: manrope(t.displaySmall, FontWeight.w800, -1),
+      headlineLarge: inter(t.headlineLarge),
+      headlineMedium: manrope(t.headlineMedium, FontWeight.w800, -0.6),
+      headlineSmall: manrope(t.headlineSmall, FontWeight.w700, -0.4),
+      titleLarge: manrope(t.titleLarge, FontWeight.w700, -0.3),
+      titleMedium: inter(t.titleMedium, FontWeight.w600),
+      titleSmall: inter(t.titleSmall),
+      bodyLarge: inter(t.bodyLarge),
+      bodyMedium: inter(t.bodyMedium),
+      bodySmall: inter(t.bodySmall),
+      labelLarge: inter(t.labelLarge, FontWeight.w600),
+      labelMedium: inter(t.labelMedium),
+      labelSmall: inter(t.labelSmall),
+    ).apply(bodyColor: onBg, displayColor: onBg);
 
     return ThemeData(
       useMaterial3: true,
@@ -112,7 +127,9 @@ abstract final class AppTheme {
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => text.labelSmall?.copyWith(
-            fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+            fontWeight: s.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
             color: s.contains(WidgetState.selected) ? onBg : muted,
           ),
         ),
@@ -122,19 +139,29 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         dragHandleColor: line,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surfaceHigh,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         hintStyle: TextStyle(color: muted),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           minimumSize: const Size.fromHeight(54),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
           textStyle: text.titleMedium,
         ),
       ),
