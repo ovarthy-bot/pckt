@@ -9,6 +9,7 @@ abstract final class PhosphorIconsFill {
   static const arrowsLeftRight = IconData(0xe0a0, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
   static const bank = IconData(0xe0b4, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
   static const barbell = IconData(0xe0b6, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
+  static const bellRinging = IconData(0xe5e8, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
   static const bookOpen = IconData(0xe0e6, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
   static const briefcase = IconData(0xe0ee, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
   static const chartPie = IconData(0xe158, fontFamily: 'PhosphorFill', fontPackage: 'phosphor_flutter');
@@ -62,6 +63,7 @@ abstract final class PhosphorIconsRegular {
   static const arrowsLeftRight = IconData(0xe0a0, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
   static const bank = IconData(0xe0b4, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
   static const bellRinging = IconData(0xe5e8, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
+  static const bellSimpleRinging = IconData(0xe5ea, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
   static const calendarBlank = IconData(0xe10a, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
   static const chartPie = IconData(0xe158, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');
   static const chatText = IconData(0xe17a, fontFamily: 'PhosphorRegular', fontPackage: 'phosphor_flutter');

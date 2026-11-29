@@ -38,6 +38,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   Future<void> _sync() => Future.wait([
     ref.read(smsSyncProvider.notifier).sync().then(_announce),
     ref.read(emailSyncProvider.notifier).syncIfDue().then(_announce),
+    ref.read(notificationSyncProvider.notifier).sync().then(_announce),
   ]);
 
   void _announce(IngestReport? report) {

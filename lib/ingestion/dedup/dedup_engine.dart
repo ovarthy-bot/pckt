@@ -125,7 +125,8 @@ class DedupEngine {
     return (x.length >= 10 && y.contains(x)) || (y.length >= 10 && x.contains(y));
   }
 
-  static const _channels = {'sms', 'email'};
+  // A banking app's push notification is a separate channel from its SMS.
+  static const _channels = {'sms', 'email', 'notification'};
   static String _channel(String key) => key.split(':').first;
 
   static bool _crossChannel(String sourceKey, Set<String> existing) {

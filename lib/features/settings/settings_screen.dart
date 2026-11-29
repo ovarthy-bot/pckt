@@ -16,6 +16,7 @@ import '../budgets/budget_providers.dart';
 import 'email_source_card.dart';
 import 'llm_status_card.dart';
 import 'sms_alerts_tile.dart';
+import 'bank_notifications_tile.dart';
 import 'security_card.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -276,6 +277,7 @@ class _SmsCard extends ConsumerWidget {
             ),
           ],
           if (supported && sync.enabled) const SmsAlertsTile(),
+          if (supported) const BankNotificationsTile(),
           const SizedBox(height: 14),
           if (supported)
             Row(

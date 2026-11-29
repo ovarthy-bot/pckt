@@ -2,6 +2,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/format.dart';
@@ -12,6 +13,7 @@ import 'ingestion/parser/email_parser.dart';
 import 'ingestion/parser/sms_parser.dart';
 import 'ingestion/share/share_intake.dart';
 import 'ingestion/sms/sms_source.dart';
+import 'ingestion/notifications/notification_source.dart';
 
 // ------------------------------------------------------------------ infra
 
@@ -39,6 +41,7 @@ final ingestionProvider = Provider((ref) {
   );
 });
 final smsSourceProvider = Provider((ref) => SmsSource());
+final notificationSourceProvider = Provider((ref) => NotificationSource());
 final secretStoreProvider = Provider((ref) => SecretStore());
 
 // --------------------------------------------------------------- settings
@@ -63,6 +66,10 @@ abstract final class PrefKeys {
   /// Set once the messages v1.0's parser skipped (foreign amounts, mostly)
   /// have been re-read with the current rules.
   static const skippedReparsed = 'sms.skippedReparsed';
+
+  /// Read banking-app notifications. Read natively by
+  /// BankNotificationListener.kt as `flutter.notifications.enabled`.
+  static const notificationsEnabled = 'notifications.enabled';
 }
 
 /// The home currency: totals, budgets and the assistant use it, and amounts
@@ -303,6 +310,88 @@ class SmsAlertsController extends Notifier<bool> {
 
 final smsAlertsProvider = NotifierProvider<SmsAlertsController, bool>(
   SmsAlertsController.new,
+);
+
+// ------------------------------------------- banking-app notifications
+
+class NotificationSyncState {
+  const NotificationSyncState({this.enabled = false, this.access = false, this.running = false});
+
+  /// The user switched the feature on in Pckt.
+  final bool enabled;
+
+  /// Android notification access is granted.
+  final bool access;
+  final bool running;
+
+  bool get active => enabled && access;
+
+  NotificationSyncState copyWith({bool? enabled, bool? access, bool? running}) => NotificationSyncState(
+    enabled: enabled ?? this.enabled,
+    access: access ?? this.access,
+    running: running ?? this.running,
+  );
+}
+
+/// Imports spends from banking-app push notifications (see
+/// BankNotificationListener.kt). Drains on app start / resume and right
+/// away when a notification arrives while Pckt is running.
+class NotificationSyncController extends Notifier<NotificationSyncState> {
+  SharedPreferences get _prefs => ref.read(prefsProvider);
+  NotificationSource get _source => ref.read(notificationSourceProvider);
+
+  @override
+  NotificationSyncState build() {
+    if (_source.isSupported) {
+      NotificationSource.channel.setMethodCallHandler((call) async {
+        if (call.method == 'queued') await sync();
+      });
+      Future.microtask(refresh);
+    }
+    return NotificationSyncState(enabled: _prefs.getBool(PrefKeys.notificationsEnabled) ?? false);
+  }
+
+  Future<bool> refresh() async {
+    try {
+      final access = await _source.hasAccess();
+      state = state.copyWith(access: access);
+      return access;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  /// Turning it on without access opens the system settings screen; the
+  /// next resume picks the grant up.
+  Future<void> setEnabled(bool on) async {
+    await _prefs.setBool(PrefKeys.notificationsEnabled, on);
+    state = state.copyWith(enabled: on);
+    if (on && !await refresh()) await _source.openSettings();
+    if (on) await sync();
+  }
+
+  Future<IngestReport?> sync() async {
+    if (!_source.isSupported) return null;
+    final access = await refresh();
+    if (!state.enabled || !access || state.running) return null;
+    state = state.copyWith(running: true);
+    try {
+      final inputs = await _source.pending();
+      if (inputs.isEmpty) return null;
+      final report = await ref.read(ingestionProvider).ingest(inputs);
+      await _source.ack(inputs.map((i) => i.externalId));
+      return report;
+    } catch (e, st) {
+      debugPrint('Notification sync failed: $e\n$st');
+      return null;
+    } finally {
+      state = state.copyWith(running: false);
+    }
+  }
+}
+
+final notificationSyncProvider = NotifierProvider<NotificationSyncController, NotificationSyncState>(
+  NotificationSyncController.new,
 );
 
 // ------------------------------------------------- share / shortcut intake
